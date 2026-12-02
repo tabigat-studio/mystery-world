@@ -1,62 +1,70 @@
 # Mystery World 🌍 — Public Beta
 
-> **Публичная бета-версия 2.4.1.** Игра работает, но могут встречаться ошибки. Ваши отзывы очень помогут.
+> **Public Beta Version 2.4.1.** The game is playable, but you may encounter bugs. Your feedback will be very helpful.
 
-Mystery World — география в игровой форме: угадывайте страны, столицы, флаги, города и места по подсказкам.
-Это самостоятельная офлайн-игра (HTML/PWA): без сервера, регистрации, рекламы, подписок и платных функций.
+Mystery World is geography in game form: guess countries, capitals, flags, cities, and places using clues. It is a standalone offline game (HTML/PWA): no server, registration, ads, subscriptions, or paid features.
 
-**Играть:** `ССЫЛКА-НА-ИГРУ` ← _заполните после включения GitHub Pages, обычно `https://tabigat-studio.github.io/mystery-world/`_
+**Play:** `GAME-LINK` ← *Replace this after enabling GitHub Pages. Usually: `https://tabigat-studio.github.io/mystery-world/`*
 
-## Возможности
-- 195 стран, фотографии мест, флаги, интерактивная карта мира
-- 5 уровней сложности, ежедневная загадка, задания дня
-- Режимы: классика (страна, город, загадки), экспедиция, паспорт путешественника, «Угадай флаг», «Столицы мира», «Угадай регион», «Кругосветка»
-- Новое в 2.3–2.4: географический детектив, «Последний шанс», тренировка ошибок, цепочки стран, свои испытания (создание и обмен файлами)
-- 25 оригинальных мелодий (создаются прямо в игре, чужой музыки нет), звуки нажатий и ответов
-- Заставка Tabígat studio (можно отключить), темы оформления, крупный текст, высокий контраст
-- Языки: русский, Deutsch, English, Italiano, Français — переключение без перезагрузки
-- Копия прогресса в файл и восстановление из файла
+## Features
 
-## Устройства
-Современные браузеры на телефонах, планшетах и компьютерах (Chrome, Safari, Firefox, Edge). Адаптировано под экран телефона; на iPhone и Android игру можно добавить на главный экран. Подробности по устройствам пока проверены не полностью (см. «Известные ограничения»).
+- 195 countries, photos of places, flags, and an interactive world map
+- 5 difficulty levels, daily mystery, and daily tasks
+- Game modes: Classic (country, city, riddles), Expedition, Traveler's Passport, Guess the Flag, World Capitals, Guess the Region, and Around the World
+- New in versions 2.3–2.4: Geographic Detective, Last Chance, Mistake Training, Country Chains, and Custom Challenges (create and share using files)
+- 25 original melodies (generated directly in the game; no third-party music), button sounds, and answer sounds
+- Tabígat Studio intro screen (can be disabled), themes, large text, and high contrast
+- Languages: Russian, German, English, Italian, and French — switch without reloading
+- Export your progress to a file and restore it from a file
 
-## Как запустить
-1. Откройте ссылку выше в браузере.
-2. **iPhone (Safari):** «Поделиться» → «На экран Домой». **Android (Chrome):** меню ⋮ → «Установить приложение» / «Добавить на главный экран». **Компьютер (Chrome/Edge):** значок установки в адресной строке.
-3. Либо откройте `index.html` из этого репозитория локально — игра запустится, но без офлайн-кэша (Service Worker требует HTTPS или localhost).
+## Devices
 
-## Офлайн-режим
-После первой загрузки по HTTPS игра сохраняется в кэше и открывается без интернета. Флаги, карта и тексты встроены. Фотографии подгружаются из Википедии: без интернета видны только те, что уже были показаны.
-Прогресс хранится **только на вашем устройстве** (IndexedDB). Очистка данных сайта удалит его — перед этим сохраните копию в «Настройки → Прогресс».
+Modern browsers on phones, tablets, and computers (Chrome, Safari, Firefox, Edge). The game is adapted for mobile screens; on iPhone and Android, you can add it to your home screen. Device compatibility has not yet been fully tested (see “Known Limitations”).
 
-## Инструкция для бета-тестеров
-Пройдите по списку и отметьте, что не работает:
-1. Откройте игру на телефоне и на компьютере. Видна ли заставка, работает ли «Пропустить»?
-2. Сыграйте по раунду в нескольких режимах; пройдите этап экспедиции.
-3. Закройте вкладку и откройте снова — сохранились ли очки и открытые страны?
-4. Включите музыку, переключите треки, измените громкость; проверьте звуки в настройках.
-5. Переключите все 5 языков: нет ли непереведённых или обрезанных надписей?
-6. Отключите интернет и откройте игру — запускается ли она?
-7. Попробуйте «Поделиться результатом» и копию прогресса.
+## How to Launch
 
-## Сообщить об ошибке или предложить идею
-Откройте **Issues** этого репозитория и укажите: устройство и версию ОС, браузер, язык игры, что вы делали, что ожидали и что произошло (скриншот приветствуется).
-Прочая связь: `КОНТАКТ-РАЗРАБОТЧИКА` ← _добавьте при желании._
+1. Open the game using the link above.
+2. **iPhone (Safari):** Share → Add to Home Screen. **Android (Chrome):** Menu ⋮ → Install App / Add to Home Screen. **Computer (Chrome/Edge):** Use the install icon in the address bar.
+3. Alternatively, open `index.html` from this repository locally. The game will run, but offline caching will not work (Service Workers require HTTPS or localhost).
 
-## Известные ограничения бета-версии
-- Проверка проводилась в автоматическом браузере Chromium; на реальных iPhone/Android и в Safari проверка ещё не выполнялась.
-- Переводы на немецкий, итальянский и французский подготовлены без проверки носителями языка. Замечания приветствуются.
-- Музыка создана программно и субъективно не оценивалась людьми.
-- Статус спорных территорий и границы показаны схематично и не выражают политической позиции.
+## Offline Mode
 
-## Источники и лицензии
-- Карта — [Natural Earth](https://www.naturalearthdata.com/) (общественное достояние) через world-atlas
-- Флаги — [flag-icons](https://github.com/lipis/flag-icons) (MIT)
-- Данные о странах — [world-countries](https://github.com/mledoze/countries) (ODbL)
-- Фотографии — Википедия/Викисклад, у каждого фото в игре есть ссылка на автора и лицензию
-- Музыка и звуки — оригинальные, синтезируются в браузере
-- Логотип Tabígat studio и логотип Mystery World — материалы автора проекта
+After the first visit over HTTPS, the game is cached and can be opened without an internet connection. Flags, the map, and text are built in. Photos are loaded from Wikipedia; without internet access, only previously viewed photos will be available. Progress is stored **only on your device** (IndexedDB). Clearing site data will delete it — before doing so, save a backup in **Settings → Progress**.
 
-Лицензия: **LICENSE не добавлен** — права на код и оформление принадлежат автору, пока он не выберет лицензию.
+## Instructions for Beta Testers
 
-© Tabígat studio
+Please go through the list and report anything that does not work:
+
+1. Open the game on both a phone and a computer. Does the intro screen appear? Does “Skip” work?
+2. Play one round in several modes and complete an Expedition stage.
+3. Close the tab and reopen it — are your points and unlocked countries still saved?
+4. Turn on the music, switch tracks, adjust the volume, and check the sounds in Settings.
+5. Switch between all 5 languages. Are there any untranslated or cut-off texts?
+6. Turn off the internet and open the game — does it launch?
+7. Try “Share Result” and the progress backup feature.
+
+## Report a Bug or Suggest an Idea
+
+Open **Issues** in this repository and include: your device and OS version, browser, game language, what you were doing, what you expected, and what happened (a screenshot is welcome).
+
+Other contact: `DEVELOPER-CONTACT` ← *Add a contact if you wish.*
+
+## Known Limitations of the Beta
+
+- Testing was performed in an automated Chromium browser; testing on real iPhones, Android devices, and Safari has not yet been completed.
+- German, Italian, and French translations were prepared without review by native speakers. Feedback is welcome.
+- The music was generated programmatically and has not been evaluated by human listeners.
+- Disputed territories and borders are shown schematically and do not express a political position.
+
+## Sources and Licenses
+
+- Map — [Natural Earth](https://www.naturalearthdata.com/) (public domain) via world-atlas
+- Flags — [flag-icons](https://github.com/lipis/flag-icons) (MIT)
+- Country data — [world-countries](https://github.com/mledoze/countries) (ODbL)
+- Photos — Wikipedia/Wikimedia Commons; each photo in the game includes a link to its author and license
+- Music and sounds — original, synthesized in the browser
+- Tabígat Studio and Mystery World logos — project author's materials
+
+License: **No LICENSE file has been added** — the rights to the code and design belong to the author until a license is selected.
+
+© Tabígat Studio
