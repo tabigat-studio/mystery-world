@@ -2,7 +2,7 @@
 
 🇷🇺 [Русская версия](README.ru.md)
 
-> **Public beta, version 2.5.** The game works, but you may run into bugs. Your feedback helps a lot.
+> **Public beta, version 2.5.1.** The game works, but you may run into bugs. Your feedback helps a lot.
 
 Mystery World is a geography game: guess countries, capitals, flags, cities and places from clues.
 It is a standalone offline game (HTML/PWA) with no server, sign-up, ads, subscriptions or paid features.
@@ -15,7 +15,7 @@ It is a standalone offline game (HTML/PWA) with no server, sign-up, ads, subscri
 - Modes: classic (country, city, riddles), expedition, traveler's passport, "Guess the flag", "World capitals", "Guess the region", "Around the world"
 - **New in 2.5: Route Challenge** — build routes across the world map through neighboring countries: shortest route, longest route, regional routes and your own custom routes (3 difficulty levels)
 - New in 2.3–2.4: geographic detective, "Last chance", mistake training, country chains, custom challenges (create and share files)
-- 25 original tunes (generated in the game itself, no third-party music), click and answer sounds
+- 30 original tunes (generated in the game itself, no third-party music), click and answer sounds
 - Tabígat studio intro (can be turned off), themes including a new light theme, interface scale, large text and buttons, high contrast, hints/timer switches, outline map style
 - Languages: Русский, Deutsch, English, Italiano, Français — switch without reloading
 - Progress backup to a file and restore from a file
@@ -48,6 +48,7 @@ Other contact: `DEVELOPER-CONTACT` ← _add if you wish._
 
 ## Known limitations of the beta
 - Route Challenge: only land borders count as neighbors, plus a short list of 8 sea links (bridges, tunnels, narrow straits). Islands outside that list cannot be used in routes. The "Straight line" challenge is drawn on the game's flat map projection, and very small countries cannot be used as its start or end.
+- "Draw a straight line": water is detected from the map polygons, so narrow straits (under about 1.8 map units, e.g. Gibraltar) are not counted as water, lakes are not in the map data (the Great Lakes count as land), and territories outside the list of 195 countries are treated as water. The line is straight on the flat map, not on a globe.
 - Testing was done in an automated Chromium browser; real iPhone/Android and Safari have not been tested yet.
 - German, Italian and French translations were prepared without review by native speakers. Corrections are welcome.
 - The music is generated programmatically and has not been rated by people.
