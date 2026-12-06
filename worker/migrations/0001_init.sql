@@ -1,0 +1,129 @@
+CREATE TABLE IF NOT EXISTS users(
+ id INTEGER PRIMARY KEY AUTOINCREMENT,
+ pid TEXT NOT NULL UNIQUE,
+ username TEXT NOT NULL UNIQUE,
+ display TEXT NOT NULL,
+ avatar TEXT NOT NULL DEFAULT 'globe',
+ pass_hash TEXT NOT NULL,
+ salt TEXT NOT NULL,
+ privacy TEXT NOT NULL DEFAULT 'all' CHECK(privacy IN('all','friends','none')),
+ last_seen INTEGER NOT NULL DEFAULT 0,
+ created INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS sessions(
+ token_hash TEXT PRIMARY KEY,
+ user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ expires INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
+CREATE TABLE IF NOT EXISTS friend_requests(
+ id INTEGER PRIMARY KEY AUTOINCREMENT,
+ from_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ to_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ created INTEGER NOT NULL,
+ UNIQUE(from_id,to_id),
+ CHECK(from_id<>to_id)
+);
+CREATE INDEX IF NOT EXISTS idx_fr_to ON friend_requests(to_id);
+CREATE TABLE IF NOT EXISTS friendships(
+ a INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ b INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ created INTEGER NOT NULL,
+ PRIMARY KEY(a,b),
+ CHECK(a<b)
+);
+CREATE INDEX IF NOT EXISTS idx_fs_b ON friendships(b);
+CREATE TABLE IF NOT EXISTS blocks(
+ blocker INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ blocked INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ created INTEGER NOT NULL,
+ PRIMARY KEY(blocker,blocked)
+);
+CREATE INDEX IF NOT EXISTS idx_blocks_blocked ON blocks(blocked);
+CREATE TABLE IF NOT EXISTS reports(
+ id INTEGER PRIMARY KEY AUTOINCREMENT,
+ reporter INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ target INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ reason TEXT NOT NULL,
+ created INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS rooms(
+ code TEXT PRIMARY KEY,
+ owner INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ mode TEXT NOT NULL,
+ rounds INTEGER NOT NULL,
+ secs INTEGER NOT NULL,
+ max_players INTEGER NOT NULL,
+ kind TEXT NOT NULL DEFAULT 'room' CHECK(kind IN('room','duel')),
+ status TEXT NOT NULL DEFAULT 'open' CHECK(status IN('open','playing','done','closed')),
+ created INTEGER NOT NULL,
+ expires INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_rooms_owner ON rooms(owner);
+CREATE TABLE IF NOT EXISTS room_players(
+ code TEXT NOT NULL REFERENCES rooms(code) ON DELETE CASCADE,
+ user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ joined INTEGER NOT NULL,
+ PRIMARY KEY(code,user_id)
+);
+CREATE TABLE IF NOT EXISTS invitations(
+ code TEXT PRIMARY KEY,
+ from_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ to_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+ room TEXT REFERENCES rooms(code) ON DELETE CASCADE,
+ status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN('pending','accepted','declined','expired')),
+ created INTEGER NOT NULL,
+ expires INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_inv_to ON invitations(to_id,status);
+CREATE INDEX IF NOT EXISTS idx_inv_from ON invitations(from_id);
+CREATE TABLE IF NOT EXISTS matches(
+ id INTEGER PRIMARY KEY AUTOINCREMENT,
+ room TEXT NOT NULL,
+ mode TEXT NOT NULL,
+ rounds INTEGER NOT NULL,
+ secs INTEGER NOT NULL,
+ players INTEGER NOT NULL,
+ winner INTEGER REFERENCES users(id) ON DELETE SET NULL,
+ started INTEGER NOT NULL,
+ finished INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_matches_fin ON matches(finished);
+CREATE TABLE IF NOT EXISTS match_players(
+ match_id INTEGER NOT NULL REFERENCES matches(id) ON DELETE CASCADE,
+ user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ score INTEGER NOT NULL,
+ correct INTEGER NOT NULL,
+ place INTEGER NOT NULL,
+ PRIMARY KEY(match_id,user_id)
+);
+CREATE INDEX IF NOT EXISTS idx_mp_user ON match_players(user_id);
+CREATE TABLE IF NOT EXISTS match_answers(
+ match_id INTEGER NOT NULL REFERENCES matches(id) ON DELETE CASCADE,
+ user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ q INTEGER NOT NULL,
+ ok INTEGER NOT NULL,
+ ms INTEGER NOT NULL,
+ pts INTEGER NOT NULL,
+ PRIMARY KEY(match_id,user_id,q)
+);
+CREATE TABLE IF NOT EXISTS achievements(
+ user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ key TEXT NOT NULL,
+ created INTEGER NOT NULL,
+ PRIMARY KEY(user_id,key)
+);
+CREATE TABLE IF NOT EXISTS leaderboard_entries(
+ user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ mode TEXT NOT NULL,
+ games INTEGER NOT NULL DEFAULT 0,
+ wins INTEGER NOT NULL DEFAULT 0,
+ points INTEGER NOT NULL DEFAULT 0,
+ PRIMARY KEY(user_id,mode)
+);
+CREATE INDEX IF NOT EXISTS idx_lb_points ON leaderboard_entries(mode,points DESC);
+CREATE TABLE IF NOT EXISTS rate(
+ k TEXT PRIMARY KEY,
+ n INTEGER NOT NULL,
+ reset INTEGER NOT NULL
+);
