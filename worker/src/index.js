@@ -56,6 +56,9 @@ R['PATCH /api/me']=async(c)=>{const b=await body(c.r);if(!b)return E('bad');cons
  if(b.privacy!==undefined){if(!['all','friends','none'].includes(b.privacy))return E('privacy');sets.push('privacy=?');v.push(b.privacy)}
  if(sets.length)await c.env.DB.prepare(`UPDATE users SET ${sets.join(',')} WHERE id=?`).bind(...v,u.id).run();
  return J({user:me(await c.env.DB.prepare('SELECT * FROM users WHERE id=?').bind(u.id).first())})};
+R['POST /api/account/delete']=async(c)=>{const b=await body(c.r);if(!b)return E('bad');if(!await rl(c.env,'del:'+c.u.id,5,600))return E('rate',429);
+ if(await pbk(String(b.password||''),c.u.salt)!==c.u.pass_hash)return E('credentials',401);
+ await c.env.DB.prepare('DELETE FROM users WHERE id=?').bind(c.u.id).run();return J({ok:1})};
 R['POST /api/password']=async(c)=>{const b=await body(c.r);if(!b)return E('bad');if(!await rl(c.env,'pw:'+c.u.id,5,600))return E('rate',429);
  if(await pbk(String(b.old||''),c.u.salt)!==c.u.pass_hash)return E('credentials',401);const pw=String(b.new||'');if(pw.length<8||pw.length>100)return E('password');
  const salt=rndHex(16);await c.env.DB.prepare('UPDATE users SET salt=?,pass_hash=? WHERE id=?').bind(salt,await pbk(pw,salt),c.u.id).run();
@@ -90,9 +93,10 @@ R['GET /api/blocks']=async(c)=>J({users:(await c.env.DB.prepare('SELECT u.* FROM
 R['POST /api/report']=async(c)=>{const b=await body(c.r);const t=b&&await byPid(c.env,b.id);if(!t||t.id===c.u.id)return E('not_found',404);if(!await rl(c.env,'rep:'+c.u.id,10,3600))return E('rate',429);
  const why=clean(b.reason,200);if(!why)return E('reason');await c.env.DB.prepare('INSERT INTO reports(reporter,target,reason,created) VALUES(?,?,?,?)').bind(c.u.id,t.id,why,now()).run();return J({ok:1})};
 /* ---------- комнаты и приглашения ---------- */
-async function newRoom(env,u,o,kind){const mode=MODES.includes(o.mode)?o.mode:'mixed',rounds=Math.min(20,Math.max(3,+o.rounds||8)),secs=Math.min(60,Math.max(5,+o.secs||15)),max=kind==='duel'?2:Math.min(8,Math.max(2,+o.max||4));
+const SZ=[2,4,6,8,10,15,20,30];
+async function newRoom(env,u,o,kind,pub){const mode=MODES.includes(o.mode)?o.mode:'mixed',rounds=Math.min(20,Math.max(3,+o.rounds||8)),secs=Math.min(60,Math.max(5,+o.secs||15)),max=kind==='duel'?2:(SZ.includes(+o.max)?+o.max:4);
  const open=await env.DB.prepare("SELECT COUNT(*) n FROM rooms WHERE owner=? AND status IN('open','playing') AND expires>?").bind(u.id,now()).first();if(open.n>=5)return null;
- for(let i=0;i<8;i++){const code=mkCode(6);try{await env.DB.batch([env.DB.prepare('INSERT INTO rooms(code,owner,mode,rounds,secs,max_players,kind,created,expires) VALUES(?,?,?,?,?,?,?,?,?)').bind(code,u.id,mode,rounds,secs,max,kind,now(),now()+6*3600e3),env.DB.prepare('INSERT INTO room_players(code,user_id,joined) VALUES(?,?,?)').bind(code,u.id,now())]);return{code,mode,rounds,secs,max,kind}}catch{}}return null}
+ for(let i=0;i<8;i++){const code=mkCode(6);try{await env.DB.batch([env.DB.prepare('INSERT INTO rooms(code,owner,mode,rounds,secs,max_players,kind,created,expires,pub) VALUES(?,?,?,?,?,?,?,?,?,?)').bind(code,u.id,mode,rounds,secs,max,kind,now(),now()+(pub?20*60e3:6*3600e3),pub?1:0),env.DB.prepare('INSERT INTO room_players(code,user_id,joined) VALUES(?,?,?)').bind(code,u.id,now())]);return{code,mode,rounds,secs,max,kind,pub:pub?1:0}}catch{}}return null}
 const invLink=code=>'?inv='+code;
 async function newInvite(env,from,to,room){for(let i=0;i<8;i++){const code=mkCode(8);try{await env.DB.prepare('INSERT INTO invitations(code,from_id,to_id,room,created,expires) VALUES(?,?,?,?,?,?)').bind(code,from,to,room,now(),now()+(room?3600e3:7*DAY)).run();return code}catch{}}return null}
 async function joinRoom(env,u,code){const r=await env.DB.prepare('SELECT * FROM rooms WHERE code=?').bind(code).first();if(!r||r.expires<now())return{e:'room_not_found'};
@@ -100,8 +104,16 @@ async function joinRoom(env,u,code){const r=await env.DB.prepare('SELECT * FROM 
  if(r.status!=='open')return{e:'room_closed'};if(await blocked(env,r.owner,u.id))return{e:'room_not_found'};
  const n=await env.DB.prepare('SELECT COUNT(*) n FROM room_players WHERE code=?').bind(code).first();if(n.n>=r.max_players)return{e:'room_full'};
  await env.DB.prepare('INSERT OR IGNORE INTO room_players(code,user_id,joined) VALUES(?,?,?)').bind(code,u.id,now()).run();return{room:r}}
-const roomOut=r=>({code:r.code,mode:r.mode,rounds:r.rounds,secs:r.secs,max:r.max_players,kind:r.kind,status:r.status});
+const roomOut=r=>({code:r.code,mode:r.mode,rounds:r.rounds,secs:r.secs,max:r.max_players,kind:r.kind,status:r.status,pub:r.pub?1:0});
 R['POST /api/rooms']=async(c)=>{const b=await body(c.r);if(!b)return E('bad');if(!await rl(c.env,'room:'+c.u.id,20,3600))return E('rate',429);const r=await newRoom(c.env,c.u,b,'room');return r?J({room:r}):E('too_many',429)};
+R['POST /api/quick']=async(c)=>{if(!await rl(c.env,'quick:'+c.u.id,30,600))return E('rate',429);const t=now();
+ const mine=await c.env.DB.prepare("SELECT r.* FROM rooms r JOIN room_players p ON p.code=r.code WHERE p.user_id=? AND r.pub=1 AND r.status='open' AND r.expires>? LIMIT 1").bind(c.u.id,t).first();
+ if(mine)return J({room:roomOut(mine),again:1});
+ const cand=await c.env.DB.prepare("SELECT r.* FROM rooms r WHERE r.pub=1 AND r.status='open' AND r.expires>? AND (SELECT COUNT(*) FROM room_players p WHERE p.code=r.code)<r.max_players AND NOT EXISTS(SELECT 1 FROM blocks b WHERE (b.blocker=r.owner AND b.blocked=?) OR (b.blocker=? AND b.blocked=r.owner)) ORDER BY (SELECT COUNT(*) FROM room_players p WHERE p.code=r.code) DESC,r.created LIMIT 5").bind(t,c.u.id,c.u.id).all();
+ for(const r of cand.results||[]){const o=await joinRoom(c.env,c.u,r.code);if(o.room)return J({room:roomOut(o.room),created:0})}
+ const r=await newRoom(c.env,c.u,{mode:'mixed',rounds:8,secs:15,max:8},'room',true);return r?J({room:r,created:1}):E('too_many',429)};
+R['POST /api/rooms/leave']=async(c)=>{const b=await body(c.r);const code=String(b&&b.code||'').toUpperCase().slice(0,8);await c.env.DB.prepare('DELETE FROM room_players WHERE code=? AND user_id=?').bind(code,c.u.id).run();
+ const n=await c.env.DB.prepare('SELECT COUNT(*) n FROM room_players WHERE code=?').bind(code).first();if(!n.n)await c.env.DB.prepare("UPDATE rooms SET status='closed' WHERE code=? AND status='open'").bind(code).run();return J({ok:1})};
 R['POST /api/rooms/join']=async(c)=>{const b=await body(c.r);if(!b)return E('bad');if(!await rl(c.env,'join:'+c.u.id,30,600))return E('rate',429);const o=await joinRoom(c.env,c.u,String(b.code||'').toUpperCase().slice(0,8));return o.e?E(o.e,404):J({room:roomOut(o.room)})};
 R['POST /api/invites']=async(c)=>{const b=await body(c.r);if(!b)return E('bad');if(!await rl(c.env,'inv:'+c.u.id,30,3600))return E('rate',429);
  let to=null;if(b.to){const t=await byPid(c.env,b.to);if(!t||t.id===c.u.id||await blocked(c.env,t.id,c.u.id))return E('not_found',404);
@@ -132,12 +144,13 @@ const PUBLIC=new Set(['POST /api/register','POST /api/login']);
 export default{async fetch(r,env){const url=new URL(r.url);
  if(r.method==='OPTIONS')return new Response(null,{status:204,headers:H});
  try{
-  if(url.pathname==='/'||url.pathname==='/api')return J({name:'mystery-world-api',version:'2.6',ok:true});
+  if(url.pathname==='/'||url.pathname==='/api')return J({name:'mystery-world-api',version:'2.8.1',ok:true});
   const ws=url.pathname.match(/^\/ws\/([A-Z0-9]{6})$/);
   if(ws){if(r.headers.get('Upgrade')!=='websocket')return E('ws_only',426);const u=await auth(r,env,url);if(!u)return E('auth',401);
    const room=await env.DB.prepare('SELECT * FROM rooms WHERE code=?').bind(ws[1]).first();if(!room||room.expires<now()||room.status==='closed')return E('room_not_found',404);
    const mem=await env.DB.prepare('SELECT 1 x FROM room_players WHERE code=? AND user_id=?').bind(ws[1],u.id).first();if(!mem)return E('forbidden',403);
-   const h=new Headers({Upgrade:'websocket','x-uid':String(u.id),'x-pid':u.pid,'x-name':encodeURIComponent(u.display),'x-avatar':u.avatar,'x-cfg':JSON.stringify({code:room.code,owner:room.owner,mode:room.mode,rounds:room.rounds,secs:room.secs,max:room.max_players,kind:room.kind})});
+   const bl=await env.DB.prepare('SELECT u.pid p FROM blocks b JOIN users u ON u.id=CASE WHEN b.blocker=? THEN b.blocked ELSE b.blocker END WHERE b.blocker=? OR b.blocked=?').bind(u.id,u.id,u.id).all();
+   const h=new Headers({Upgrade:'websocket','x-blk':JSON.stringify((bl.results||[]).map(x=>x.p)),'x-uid':String(u.id),'x-pid':u.pid,'x-name':encodeURIComponent(u.display),'x-avatar':u.avatar,'x-cfg':JSON.stringify({code:room.code,owner:room.owner,mode:room.mode,rounds:room.rounds,secs:room.secs,max:room.max_players,kind:room.kind,pub:room.pub?1:0})});
    return env.ROOM.get(env.ROOM.idFromName(room.code)).fetch('https://room/ws',{headers:h})}
   const m=match(r.method,url.pathname);if(!m)return E('not_found',404);
   const key=r.method+' '+url.pathname;let u=null;
