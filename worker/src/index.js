@@ -144,7 +144,7 @@ const PUBLIC=new Set(['POST /api/register','POST /api/login']);
 export default{async fetch(r,env){const url=new URL(r.url);
  if(r.method==='OPTIONS')return new Response(null,{status:204,headers:H});
  try{
-  if(url.pathname==='/'||url.pathname==='/api')return J({name:'mystery-world-api',version:'2.8.1',ok:true});
+  if(url.pathname==='/'||url.pathname==='/api')return J({name:'mystery-world-api',version:'2.9',ok:true});
   const ws=url.pathname.match(/^\/ws\/([A-Z0-9]{6})$/);
   if(ws){if(r.headers.get('Upgrade')!=='websocket')return E('ws_only',426);const u=await auth(r,env,url);if(!u)return E('auth',401);
    const room=await env.DB.prepare('SELECT * FROM rooms WHERE code=?').bind(ws[1]).first();if(!room||room.expires<now()||room.status==='closed')return E('room_not_found',404);

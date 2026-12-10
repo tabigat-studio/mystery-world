@@ -1,4 +1,4 @@
-const CORE='mw-core-d31152bc',PHOTOS='mw-photos-2';
+const CORE='mw-core-362dcd74',PHOTOS='mw-photos-2';
 const FILES=['./','index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CORE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>(n.startsWith('mw-core-')&&n!==CORE)||n==='mw-photos').map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
