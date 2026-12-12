@@ -15,3 +15,10 @@ class_name = "Room"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Room"]
+
+[triggers]
+crons = ["*/15 * * * *"]
+
+[vars]
+VAPID_PUBLIC = ""   # открытый VAPID-ключ из gen-vapid.mjs
+VAPID_SUB = "https://tabigat-studio.github.io/mystery-world/"

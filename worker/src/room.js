@@ -1,3 +1,4 @@
+const STKN=67;
 import {makeQuestions,checkRoute,optLen,MODES} from './questions.js';
 import * as AI from './ai.js';
 const PAUSE=4000,LOBBY_TTL=6*3600e3,GRACE=30e3,CD=3000;
@@ -38,7 +39,7 @@ export class Room{
   if(S.phase==='lobby'&&['lay','team','vote','reroll'].includes(m.t))return this.lobbyMsg(p,ws,m);
   if(m.t==='sync')return this.snapshot(me.pid,ws);
   if(m.t==='leave'&&S.phase==='lobby'){await this.drop(p);try{ws.close(1000,'left')}catch{}return}
-  if(m.t==='st'){const k=m.k|0;if(k<0||k>13||S.phase==='done')return;const t=Date.now();if(t-(this.lastSt.get(p.pid)||0)<1200)return this.send(ws,{t:'err',e:'rate'});this.lastSt.set(p.pid,t);
+  if(m.t==='st'){const k=m.k|0;if(k<0||k>=STKN||S.phase==='done')return;const t=Date.now();if(t-(this.lastSt.get(p.pid)||0)<1200)return this.send(ws,{t:'err',e:'rate'});this.lastSt.set(p.pid,t);
    const mb=this.blk.get(p.pid)||new Set();for(const[pid,w]of this.ws){if(mb.has(pid)||(this.blk.get(pid)||new Set()).has(p.pid))continue;this.send(w,{t:'st',pid:p.pid,k})}return}
   if(m.t==='ready'&&S.phase==='lobby'){p.ready=!!m.v||p.uid===S.owner;await this.save();this.broadcastLobby();return this.maybeAuto()}
   if(m.t==='start'&&S.phase==='lobby'){if(p.uid!==S.owner)return this.send(ws,{t:'err',e:'not_owner'});return this.start(ws)}
