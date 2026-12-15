@@ -30,11 +30,11 @@ main{padding-bottom:8px}
 #mbtn{display:block;width:56px;min-height:56px;border-radius:50%;margin:0 14px calc(14px + env(safe-area-inset-bottom)) auto;padding:0}
 #mpanel{position:fixed;right:14px;bottom:calc(80px + env(safe-area-inset-bottom));width:min(300px,calc(100vw - 28px));max-height:75vh;overflow:auto;background:#0e1f47;border:1px solid #5cc8ff;border-radius:20px;padding:12px;z-index:5;box-shadow:0 10px 40px #000a}
 #mpanel[hidden]{display:none}#mpanel button{min-height:46px;margin:4px 0}#mpanel button.sel{background:#5cc8ff;color:#06122b;font-weight:700}#mpanel input{width:100%}
-main>header h1{position:relative;padding-bottom:6px}main>header h1::after{content:"Версия 3.0.1";position:absolute;left:74px;bottom:0;font-size:.72rem;font-weight:400;color:#bde8ff;-webkit-text-fill-color:#bde8ff;letter-spacing:.03em}
+main>header h1{position:relative;padding-bottom:6px}main>header h1::after{content:"Версия 2.9";position:absolute;left:74px;bottom:0;font-size:.72rem;font-weight:400;color:#bde8ff;-webkit-text-fill-color:#bde8ff;letter-spacing:.03em}
 .langs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.hint{font-size:.75rem;text-align:center;opacity:.75}
 .toast{position:fixed;left:16px;right:16px;top:16px;max-width:448px;margin:auto;background:#13804a;color:#fff;padding:14px;border-radius:16px;z-index:9;text-align:center;box-shadow:0 8px 30px #000a;animation:.3s in;pointer-events:none}
 .card button:not(.primary):not(.tile){color:#eef6ff}
-body[data-lang=de] main>header h1::after,body[data-lang=en] main>header h1::after{content:"Version 3.0.1"}
+body[data-lang=de] main>header h1::after,body[data-lang=en] main>header h1::after{content:"Version 2.9"}
 .party{position:fixed;left:50%;top:18%;transform:translateX(-50%);width:min(300px,86vw);background:linear-gradient(145deg,#2563eb,#0e7490);border:2px solid #ecd58c;border-radius:24px;padding:16px;text-align:center;z-index:8;pointer-events:none;animation:party 1.5s both;box-shadow:0 20px 60px #000a}.party span{display:block;font-size:3rem}
 @keyframes party{0%{opacity:0;scale:.5}18%{opacity:1;scale:1.08}28%{scale:1}85%{opacity:1}100%{opacity:0}}
 .finale{text-align:center;border:2px solid #ecd58c;border-radius:24px;padding:16px;background:linear-gradient(160deg,#1d4ed8,#4c1d95)}.burst{font-size:4rem;animation:party-in .8s}@keyframes party-in{from{scale:.2;rotate:-40deg}}
@@ -129,7 +129,7 @@ body.tabs{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 body.tabs main{padding-bottom:8px}
 @media(max-width:340px){main>header h1{font-size:1.2rem!important;white-space:nowrap}}
 body.tabs #mpanel{bottom:calc(158px + env(safe-area-inset-bottom));max-height:calc(100vh - 175px);z-index:25}
-body[data-lang=it] main>header h1::after{content:"Versione 3.0.1"}body[data-lang=fr] main>header h1::after{content:"Version 3.0.1"}
+body[data-lang=it] main>header h1::after{content:"Versione 2.9"}body[data-lang=fr] main>header h1::after{content:"Version 2.9"}
 .rcmap{max-height:58vh;touch-action:pan-x pan-y pinch-zoom}.rcmap svg{display:block;height:auto}
 .rcmap path.off,.rcmap circle.off{fill:#2a4a86;stroke:#0b1736;stroke-width:.4}
 .rcmap path.rcr{fill:#3b8ee0;stroke:#0b1736;stroke-width:.4}
@@ -510,18 +510,6 @@ body #tabbar button{font-size:max(9.500px,.58rem)}
 #mpstkp.stkp2 .stkg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 #mpstkp.stkp2 .stkg button{min-width:0}#mpstkp.stkp2 .stkg button span:last-child{overflow-wrap:anywhere;line-height:1.15}
 @media (orientation:landscape) and (max-height:600px){#mpstkp.stkp2 .stkg{grid-template-columns:repeat(3,minmax(0,1fr))}#mpstkp.stkp2{width:min(480px,70vw)}}
-</style><style id="mw3css">/* Mystery World 3.0.1 client layer */
-.mw3bar{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;max-width:92vw;padding:10px 16px;border-radius:14px;background:linear-gradient(135deg,#17306f,#0b1736);color:#eaf2ff;border:1px solid #3a63c9;box-shadow:0 6px 24px #0008;font:500 14px/1.35 system-ui,sans-serif}
-.mw3bar button{margin-left:8px;padding:4px 12px;border-radius:10px;border:1px solid #5c8cff;background:#2a56d6;color:#fff;font:inherit}
-.mw3modal{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;background:#050c1fcc;padding:16px}
-.mw3box{max-width:420px;width:100%;padding:20px;border-radius:18px;background:linear-gradient(160deg,#17306f,#0b1736);color:#eaf2ff;border:1px solid #3a63c9}
-.mw3box button{display:block;width:100%;margin-top:10px}
-.mw3 .adm3t{width:100%;border-collapse:collapse;font-size:13px}.mw3 .adm3t th,.mw3 .adm3t td{padding:6px 8px;border-bottom:1px solid #25408f;text-align:left;word-break:break-word}
-.mw3 .adm3scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;max-height:60vh}
-.mw3 .adm3 li{display:flex;justify-content:space-between;align-items:center;gap:8px}.mw3 .chk{display:flex;gap:8px;align-items:center;margin:8px 0}
-.mw3 .chk input{width:22px;height:22px}.mw3 .hud[data-ok="1"]{color:#7dffb0}.mw3 .hud[data-ok="0"]{color:#ff9d9d}
-.mw3 button,.mw3 input,.mw3 select{min-height:44px}
-@media (prefers-reduced-motion:reduce){.mw3bar,.mw3box{transition:none}}
 </style></head><body><div id="app"></div>
 <script>
 // заставка: Tabígat studio → Mystery World
@@ -937,7 +925,7 @@ zw|Зимбабве|🇿🇼||Холмы Матобо|Африка|Гранит�
 `).map(e=>{let[t,n,r,i,a,o,s,c]=e.split(`|`);return{id:t,country:n,flag:r,city:i,place:a,continent:o,clue:s,fact:c}}),i={},a=(e,t)=>{let correct=r[e][t],values=[...new Set(r.map(x=>x[t]).filter(x=>x&&x!==correct))];for(let i=values.length-1;i>0;i--){let j=Math.random()*(i+1)|0;[values[i],values[j]]=[values[j],values[i]]}return[correct,...values.slice(0,3)]},o=e=>e<10?1:e<30?2:3,s0=0,s=[`country`,`city`,`riddle`].flatMap(e=>r.map((t,n)=>{let r=e===`riddle`?`place`:e;return{id:`${e}-${t.id}`,mode:e,placeId:t.id,country:t.country,flag:t.flag,city:t.city,place:t.place,image:i[t.id]||`data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgZmlsbD0iIzFkM2E3YSIvPjxwYXRoIGQ9Ik0wIDMwMCAxMTAgMTkwbDcwIDYwIDkwLTgwIDEzMCAxMzB6IiBmaWxsPSIjMTIyNjVhIi8+PGNpcmNsZSBjeD0iMzMwIiBjeT0iNTUiIHI9IjI0IiBmaWxsPSIjNWNjOGZmIi8+PC9zdmc+Cg==`,isPlaceholder:!i[t.id],options:a(n,r),answer:t[r],difficulty:o(n),fact:t.fact,hints:[`Часть света: ${t.continent}`,t.clue,t.fact.includes(t.place)||t.fact.includes(t.city)?`Это известное место для туристов`:`Факт: ${t.fact}`,`Страна: ${t.country}`,t.city?`Город: ${t.city}`:`Первая буква ответа: ⟦${t.place}⟧`]}})).filter(t=>t.mode!==`city`||t.city),c=e=>{e=[...e];for(let t=e.length-1;t>0;t--){let n=Math.random()*(t+1)|0;[e[t],e[n]]=[e[n],e[t]]}return e},l=[`fr`,`it`,`gr`,`tr`,`eg`,`ae`,`in`,`th`,`jp`,`au`,`pe`,`br`,`us`,`ca`,`gb`];function u(e,t){let n=s.filter(t=>t.mode===e);return[...c(n.filter(e=>!t.solved[e.id])),...c(n.filter(e=>t.solved[e.id]))].slice(0,10)}var d=e=>[`country`,`city`,`riddle`].map(t=>s.find(n=>n.id===`${t}-${l[e]}`)),f=(e,t)=>e.mode===`riddle`?(6-t)*20:50+e.difficulty*10,p=e=>Math.floor(e/500)+1,m=e=>r.find(t=>t.id===e),h=[[`🎯`,`Первый шаг`,`1 правильный ответ`,e=>e.correct>=1],[`🔥`,`Серия`,`5 верных ответов подряд`,e=>e.bestStreak>=5],[`🕵️`,`Детектив`,`Решить загадку с 1 подсказкой`,e=>e.sharp],[`🌍`,`Исследователь`,`Открыть 10 стран`,e=>e.countries.length>=10],[`👑`,`Знаток мира`,`Открыть все 50 стран`,e=>e.countries.length>=50],[`🧭`,`Путешественник`,`Пройти весь маршрут`,e=>e.journey>=l.length],[`⭐`,`1000 очков`,`Набрать 1000 очков`,e=>e.score>=1e3]],g=()=>({score:0,correct:0,streak:0,bestStreak:0,sharp:!1,solved:{},countries:[],best:{},journey:0,anim:!0,big:!1}),_,v=()=>new Promise((e,t)=>{setTimeout(()=>t(Error(`timeout`)),4000);let n=indexedDB.open(`mystery-world`,1);n.onupgradeneeded=()=>n.result.createObjectStore(`kv`),n.onsuccess=()=>e(n.result),n.onerror=()=>t(n.error)}),y=(e,t)=>new Promise((n,r)=>{let i=_.transaction(`kv`,e),a=t(i.objectStore(`kv`));i.oncomplete=()=>n(a.result),i.onerror=i.onabort=()=>r(i.error)});async function b(){try{return _=await v(),{...g(),...await y(`readonly`,e=>e.get(mwKey()))}}catch{_=void 0;return g()}}
 async function backup(){try{let old=await y(`readonly`,e=>e.get(`state`)),has=await y(`readonly`,e=>e.get(`backup-v1`));old&&!has&&old.v2!==2&&await y(`readwrite`,e=>e.put(old,`backup-v1`))}catch{}}
 function classicStat(d,ok){if(ok)onCorrect(d.mode,!0);let m=S.stats[d.mode]||={games:0,right:0,wrong:0};ok?(m.right++,S.landmarks.includes(d.placeId)||S.landmarks.push(d.placeId)):(m.wrong++,S.wrong++)}function mwKey(){try{const p=JSON.parse(localStorage.getItem('mw-prof')||'null');return p&&p.cur&&p.cur!=='g0'&&p.list.some(a=>a.id===p.cur)?'state-'+p.cur:'state'}catch{return'state'}}
-async function x(e){try{await y(`readwrite`,t=>t.put(e,mwKey()))}catch{console.warn(`Прогресс не сохранён`)}try{syncSoon()}catch{}}var S=await b();navigator.storage?.persist?.().catch(()=>{});var C={country:[`🌍`,`Угадай страну`],city:[`🏙️`,`Угадай город`],riddle:[`🧩`,`Загадки`],journey:[`🧭`,`Путешествие`]},w=()=>{document.body.classList.toggle(`noanim`,!S.anim),document.documentElement.classList.toggle(`big`,S.big)},T={home:E,play:e=>e===`journey`?O():D(e,u(e,S)),countries:k,awards:A,settings:j};function E(){w(),t(`<header><h1>Mystery World</h1><button class="back" data-a="settings" aria-label="Настройки">⚙️</button></header>
+async function x(e){try{await y(`readwrite`,t=>t.put(e,mwKey()))}catch{console.warn(`Прогресс не сохранён`)}}var S=await b();navigator.storage?.persist?.().catch(()=>{});var C={country:[`🌍`,`Угадай страну`],city:[`🏙️`,`Угадай город`],riddle:[`🧩`,`Загадки`],journey:[`🧭`,`Путешествие`]},w=()=>{document.body.classList.toggle(`noanim`,!S.anim),document.documentElement.classList.toggle(`big`,S.big)},T={home:E,play:e=>e===`journey`?O():D(e,u(e,S)),countries:k,awards:A,settings:j};function E(){w(),t(`<header><h1>Mystery World</h1><button class="back" data-a="settings" aria-label="Настройки">⚙️</button></header>
  <section class="card stats"><div><b>${p(S.score)}</b>уровень</div><div><b>${S.score}</b>очков</div><div><b>${S.countries.length}/195</b>стран</div><progress max="500" value="${S.score%500}"></progress></section>
  <button class="primary" data-a="play" data-v="country">▶ Играть</button>
  <div class="grid">${Object.entries(C).map(([e,[t,n]])=>`<button class="card" data-a="play" data-v="${e}"><span>${t}</span><b>${n}</b><small>${e===`journey`?`Этап ${S.journey}/${l.length}`:`Лучший: ${S.best[e]||0}`}</small></button>`).join(``)}</div>
@@ -2417,12 +2405,12 @@ async function mpApi(method,path,body){
  const c=new AbortController(),tm=setTimeout(()=>c.abort(),12000);
  try{const r=await fetch(mpBase()+path,{method,signal:c.signal,headers:{'content-type':'application/json',...(S.mp.token?{authorization:'Bearer '+S.mp.token}:{})},body:body?JSON.stringify(body):undefined});
   const j=await r.json().catch(()=>({error:'server'}));
-  if(r.status===401&&j.error==='auth'){S.mp.token=null;S.mp.user=null;x(S);try{mpLeave()}catch{}}
+  if(r.status===401&&j.error==='auth'){S.mp.token=null;S.mp.user=null;x(S)}
   if(!r.ok)throw j;return j}
  catch(e){if(e&&e.error)throw e;throw{error:'offline'}}
  finally{clearTimeout(tm)}}
-const mpMsg=e=>{const c=e&&e.error;return MPERR[c]?mpT(MPERR[c]):e3(e)};
-function mpFail(e,back=mpHome){if(e&&e.error==='auth')return mpAuth();ui('World Arena',RC_MK+`<section class="card"><p>${mpEsc(MPERR[e&&e.error]||e3(e))}</p></section><button class="primary" data-a="back">Назад</button>`,{back:()=>{mpLeave();back()}})}
+const mpMsg=e=>mpT(MPERR[e&&e.error]||MPERR.server);
+function mpFail(e,back=mpHome){if(e&&e.error==='auth')return mpAuth();ui('World Arena',RC_MK+`<section class="card"><p>${mpEsc(MPERR[e&&e.error]||MPERR.server)}</p></section><button class="primary" data-a="back">Назад</button>`,{back:()=>{mpLeave();back()}})}
 let mpAv=a=>`<span class="mpav" aria-hidden="true">${MPAV[a]||'🌍'}</span>`;
 const mpWho=u=>`${mpAv(u.avatar)} <b data-keep>${mpEsc(u.name)}</b>`;
 const mpDot=u=>u.state==='hidden'?'':`<span class="mpdot ${u.online?'on':''}" aria-hidden="true"></span><small>${u.state==='playing'?'играет':u.state==='lobby'?'в комнате':u.online?'в сети':'не в сети'}</small>`;
@@ -2441,239 +2429,16 @@ function mpHome(){
   ui('World Arena',RC_MK+`<section class="card mphead">${mpAv(me.user.avatar)}<div><b data-keep>${mpEsc(me.user.name)}</b><br><small data-keep>${mpEsc(me.user.id)}</small></div></section><p class="mpsub">Соревнуйся с игроками со всего мира!</p>
   <div class="grid"><button data-a="profile">👤 Мой профиль</button><button data-a="friends">👥 Друзья</button><button data-a="reqs">📨 Заявки в друзья${b(nr)}</button><button data-a="invites">✉️ Приглашения${b(ni)}</button></div>
   <button class="primary" data-a="ai">🤖 Играть против ИИ</button><button class="primary" data-a="team">🤝 Командный матч с ИИ</button><button class="primary" data-a="quick">🎲 Играть со случайными</button><button class="primary" data-a="duel">⚔️ Играть против друга</button><button class="primary" data-a="create">➕ Создать комнату</button><button class="primary" data-a="join">🔑 Войти в комнату</button>
-  <div class="grid"><button data-a="hist">📜 История матчей</button><button data-a="board">🏆 Таблица лидеров</button></div>${isStaff3(me.user)?`<button data-a="adm3">${t3('admBtn')}</button>`:''}<button data-a="back">Назад</button>`,
-  {ai:()=>aiMenu(),team:()=>tmCreate(),quick:mpQuick,profile:mpProfile,friends:mpFriends,reqs:mpReqs,invites:mpInvites,duel:()=>mpPickFriend(),create:()=>mpCreate(),join:()=>mpJoin(),hist:mpHistory,board:()=>mpBoard('all',false),adm3:()=>adm3(),back:E})})}
+  <div class="grid"><button data-a="hist">📜 История матчей</button><button data-a="board">🏆 Таблица лидеров</button></div><button data-a="back">Назад</button>`,
+  {ai:()=>aiMenu(),team:()=>tmCreate(),quick:mpQuick,profile:mpProfile,friends:mpFriends,reqs:mpReqs,invites:mpInvites,duel:()=>mpPickFriend(),create:()=>mpCreate(),join:()=>mpJoin(),hist:mpHistory,board:()=>mpBoard('all',false),back:E})})}
 function mpAuth(reg){
  ui('World Arena',RC_MK+`<section class="card"><h3>🌐 Мультиплеер</h3><p>Играйте с друзьями и семьёй онлайн. Вход нужен только для мультиплеера, обычная игра работает без него.</p></section>
- <section class="card"><h3>${reg?'Создать аккаунт':'Вход'}</h3><input id="mpu" maxlength="20" autocomplete="username" autocapitalize="none"><input id="mpp" type="password" maxlength="100" autocomplete="${reg?'new-password':'current-password'}">${reg?'<input id="mpn" maxlength="20"><input id="mpe" type="email" maxlength="254" autocomplete="email">':''}<p class="hud" id="mpmsg" role="status"></p>${reg?'':'<p class="hud" id="mpforgot"></p>'}</section>
+ <section class="card"><h3>${reg?'Создать аккаунт':'Вход'}</h3><input id="mpu" maxlength="20" autocomplete="username" autocapitalize="none"><input id="mpp" type="password" maxlength="100" autocomplete="${reg?'new-password':'current-password'}">${reg?'<input id="mpn" maxlength="20">':''}<p class="hud" id="mpmsg" role="status"></p></section>
  <button class="primary" data-a="go">${reg?'Создать аккаунт':'Войти'}</button><button data-a="sw">${reg?'У меня уже есть аккаунт':'Создать новый аккаунт'}</button><button data-a="back">Назад</button>`,
- {sw:()=>mpAuth(!reg),back:E,go:async()=>{const g=id=>document.querySelector(id)?.value||'',m=document.querySelector('#mpmsg');
-  await once3('auth-go',document.querySelector('[data-a=go]'),async()=>{m.textContent=t3('wait');
-  try{const em=g('#mpe').trim(),r=await mpApi('POST',reg?'/api/register':'/api/login',{username:g('#mpu').trim(),password:g('#mpp'),name:g('#mpn').trim()||undefined,...(reg&&em?{email:em}:{}),...(reg?{}:{lang:S.lang==='ru'?'ru':'en'})});
-   if(r.twofa&&r.challenge){document.querySelector('#mpp').value='';return twofa3(r.challenge,r.email)}
-   S.mp.token=r.token;S.mp.user=r.user;x(S);mpHome();sync3run('login')}catch(e){m.textContent=mpMsg(e)}})}});
- const set=(id,ru)=>{const e=document.querySelector(id);if(e)e.placeholder=mpT(ru)};set('#mpu','Имя пользователя (латиницей)');try{document.querySelector('#mpu').focus()}catch{}set('#mpp','Пароль (от 8 символов)');set('#mpn','Отображаемое имя');{const e=document.querySelector('#mpe');if(e)e.placeholder=t3('email');const f=document.querySelector('#mpforgot');if(f)f.textContent=t3('forgot')}}
+ {sw:()=>mpAuth(!reg),back:E,go:async()=>{const g=id=>document.querySelector(id)?.value||'',m=document.querySelector('#mpmsg');m.textContent=mpT('Подождите…');
+  try{const r=await mpApi('POST',reg?'/api/register':'/api/login',{username:g('#mpu').trim(),password:g('#mpp'),name:g('#mpn').trim()||undefined});S.mp.token=r.token;S.mp.user=r.user;x(S);mpHome()}catch(e){m.textContent=mpMsg(e)}}});
+ const set=(id,ru)=>{const e=document.querySelector(id);if(e)e.placeholder=mpT(ru)};set('#mpu','Имя пользователя (латиницей)');set('#mpp','Пароль (от 8 символов)');set('#mpn','Отображаемое имя')}
 function mpLogout(){mpApi('POST','/api/logout').catch(()=>{});S.mp.token=null;S.mp.user=null;x(S);mpLeave();E()}
-/* ===== Mystery World 3.0.1 — клиентский слой: 2FA, безопасность аккаунта, сеансы, админ-панель, WS-подпротокол =====
-   Встраивается build.py в модульный скрипт ПОСЛЕ mpLogout (область видимости: S, ui, x, mpApi, mpEsc, RC_MK, mpHome, mpAuth...).
-   Все права проверяет СЕРВЕР; скрытие кнопок — только удобство. Код 2FA живёт только в переменной замыкания и в поле ввода. */
-const L3={
- wait:['Подождите…','Bitte warten…','Please wait…'],back:['Назад','Zurück','Back'],ok:['Готово','Erledigt','Done'],
- email:['Email (необязательно)','E-Mail (optional)','Email (optional)'],
- tfaT:['Подтверждение входа','Anmeldung bestätigen','Confirm sign-in'],
- tfaP:['Мы отправили 6-значный код на {0}. Он действует 5 минут и подходит один раз.','Wir haben einen 6-stelligen Code an {0} gesendet. Er gilt 5 Minuten und nur einmal.','We sent a 6-digit code to {0}. It is valid for 5 minutes and works once.'],
- code:['Код из письма','Code aus der E-Mail','Code from the email'],verify:['Подтвердить','Bestätigen','Verify'],resend:['Отправить код ещё раз','Code erneut senden','Resend code'],cancel:['Отмена','Abbrechen','Cancel'],
- tfaFmt:['Введите ровно 6 цифр.','Bitte genau 6 Ziffern eingeben.','Enter exactly 6 digits.'],
- tfaLeft:['Неверный код. Осталось попыток: {0}.','Falscher Code. Verbleibende Versuche: {0}.','Wrong code. Attempts left: {0}.'],
- tfaSent:['Код отправлен повторно.','Code erneut gesendet.','Code sent again.'],
- e_offline:['Нет подключения к интернету. Вход и аккаунт недоступны офлайн, игра работает.','Keine Internetverbindung. Anmeldung und Konto sind offline nicht verfügbar, das Spiel läuft.','No internet connection. Sign-in and account need a network; the game works offline.'],
- e_server:['Сервер временно недоступен. Попробуйте позже.','Server vorübergehend nicht erreichbar. Bitte später erneut versuchen.','The server is temporarily unavailable. Try again later.'],
- e_auth:['Сеанс завершён. Войдите снова.','Sitzung beendet. Bitte erneut anmelden.','Session ended. Please sign in again.'],
- e_blocked:['Аккаунт заблокирован.','Das Konto ist gesperrt.','This account is blocked.'],
- e_credentials:['Неверное имя пользователя или пароль.','Benutzername oder Passwort falsch.','Wrong username or password.'],
- e_rate:['Слишком много попыток. Подождите немного.','Zu viele Versuche. Bitte kurz warten.','Too many attempts. Please wait a moment.'],
- e_taken:['Это имя пользователя недоступно.','Dieser Benutzername ist nicht verfügbar.','This username is not available.'],
- e_email_taken:['Этот email уже используется.','Diese E-Mail wird bereits verwendet.','This email is already in use.'],
- e_email:['Неверный адрес email.','Ungültige E-Mail-Adresse.','Invalid email address.'],
- e_username:['Имя пользователя: 3–20 символов, латиница, цифры и «_».','Benutzername: 3–20 Zeichen, Buchstaben, Ziffern und „_“.','Username: 3–20 characters, Latin letters, digits and "_".'],
- e_password:['Пароль: от 8 до 100 символов.','Passwort: 8 bis 100 Zeichen.','Password: 8 to 100 characters.'],
- e_signup_closed:['Регистрация временно закрыта.','Die Registrierung ist vorübergehend geschlossen.','Registration is temporarily closed.'],
- e_twofa_no_email:['Для этого аккаунта нужен email, но он не указан. Обратитесь к владельцу проекта.','Für dieses Konto ist eine E-Mail nötig, sie fehlt. Bitte den Projektinhaber kontaktieren.','This account needs an email but has none. Contact the project owner.'],
- e_twofa_required:['Нужен вход с подтверждением по коду. Выйдите и войдите заново.','Anmeldung mit Code erforderlich. Bitte ab- und neu anmelden.','Code sign-in required. Sign out and sign in again.'],
- e_resend_wait:['Подождите перед повторной отправкой кода.','Bitte vor dem erneuten Senden warten.','Wait before requesting another code.'],
- e_challenge_invalid:['Запрос подтверждения устарел. Войдите заново.','Die Bestätigungsanfrage ist abgelaufen. Bitte neu anmelden.','This verification request expired. Sign in again.'],
- e_code_expired:['Срок действия кода истёк. Войдите заново и получите новый код.','Der Code ist abgelaufen. Bitte neu anmelden und einen neuen Code anfordern.','The code expired. Sign in again to get a new one.'],
- e_too_many_attempts:['Превышено число попыток. Войдите заново.','Zu viele Versuche. Bitte neu anmelden.','Too many attempts. Sign in again.'],
- e_server_misconfigured:['Вход временно недоступен (настройка сервера). Сообщите владельцу.','Anmeldung vorübergehend nicht möglich (Serverkonfiguration).','Sign-in is temporarily unavailable (server configuration).'],
- e_mail:['Не удалось отправить письмо с кодом. Попробуйте позже.','Die E-Mail mit dem Code konnte nicht gesendet werden. Später erneut versuchen.','Could not send the code email. Try again later.'],
- e_forbidden:['Недостаточно прав для этого действия.','Keine Berechtigung für diese Aktion.','You do not have permission for this action.'],
- e_owner_protected:['Аккаунт владельца защищён от изменений.','Das Owner-Konto ist geschützt.','The owner account is protected.'],
- e_state_changed:['Состояние изменилось. Обновите список и повторите.','Der Zustand hat sich geändert. Liste aktualisieren und wiederholen.','State changed. Refresh and try again.'],
- e_target_needs_email:['У пользователя нет email — выдать роль персонала нельзя (нужна 2FA).','Der Nutzer hat keine E-Mail – Teamrolle nicht möglich (2FA nötig).','The user has no email – staff role not possible (2FA required).'],
- e_account_has_audit_history:['Аккаунт связан с журналом аудита и не может быть удалён.','Das Konto hängt am Audit-Log und kann nicht gelöscht werden.','The account is tied to the audit log and cannot be deleted.'],
- e_owner_email_locked:['Email владельца меняется только вручную.','Die E-Mail des Owners wird nur manuell geändert.','The owner email can only be changed manually.'],
- e_not_found:['Не найдено.','Nicht gefunden.','Not found.'],e_confirm_required:['Нужно подтверждение.','Bestätigung erforderlich.','Confirmation required.'],
- e_role_not_supported_by_schema:['Эта роль не поддерживается текущей схемой базы (нужна миграция 0007).','Diese Rolle wird vom Datenbankschema nicht unterstützt (Migration 0007 nötig).','This role is not supported by the current database schema (migration 0007 needed).'],
- e_twofa_staff_cannot_be_disabled:['2FA для персонала отключить нельзя.','2FA für das Team kann nicht deaktiviert werden.','Staff 2FA cannot be disabled.'],
- sec:['Безопасность аккаунта','Kontosicherheit','Account security'],
- role:['Роль','Rolle','Role'],emailL:['Email','E-Mail','Email'],emailNone:['не указан','nicht angegeben','not set'],emailVer:['подтверждён','bestätigt','verified'],emailUnver:['не подтверждён','nicht bestätigt','unverified'],
- setEmail:['Указать или сменить email','E-Mail setzen oder ändern','Set or change email'],newEmail:['Новый email','Neue E-Mail','New email'],curPw:['Текущий пароль','Aktuelles Passwort','Current password'],newPw:['Новый пароль (от 8 символов)','Neues Passwort (ab 8 Zeichen)','New password (8+ characters)'],
- saveEmail:['Сохранить email','E-Mail speichern','Save email'],emailSaved:['Email сохранён. Он подтверждается при следующем входе по коду.','E-Mail gespeichert. Sie wird bei der nächsten Code-Anmeldung bestätigt.','Email saved. It is verified at the next code sign-in.'],
- chPw:['Сменить пароль','Passwort ändern','Change password'],pwDone:['Пароль изменён. Остальные сеансы завершены.','Passwort geändert. Andere Sitzungen wurden beendet.','Password changed. Other sessions were signed out.'],
- sessions:['Активные сеансы','Aktive Sitzungen','Active sessions'],noSess:['Нет данных о сеансах.','Keine Sitzungsdaten.','No session data.'],cur:['это устройство','dieses Gerät','this device'],
- revoke:['Завершить','Beenden','Sign out'],logoutAll:['Выйти на всех устройствах','Auf allen Geräten abmelden','Sign out everywhere'],logoutAllQ:['Завершить все сеансы, включая этот?','Alle Sitzungen beenden, auch diese?','End all sessions, including this one?'],
- delAcc:['Удалить аккаунт навсегда','Konto endgültig löschen','Delete account permanently'],delQ:['Удалить аккаунт навсегда? Это нельзя отменить.','Konto endgültig löschen? Das ist nicht rückgängig zu machen.','Delete the account permanently? This cannot be undone.'],
- forgot:['Восстановление пароля пока недоступно: на сервере нет такого API. Обратитесь к владельцу проекта.','Passwort-Wiederherstellung ist noch nicht verfügbar (keine Server-API). Bitte den Projektinhaber kontaktieren.','Password recovery is not available yet (no server API). Contact the project owner.'],
- sessEnded:['Сеанс завершён сервером. Войдите снова.','Die Sitzung wurde vom Server beendet. Bitte erneut anmelden.','The server ended your session. Please sign in again.'],
- adm:['Панель управления','Verwaltung','Admin panel'],admUsers:['Пользователи','Nutzer','Users'],admReports:['Жалобы','Meldungen','Reports'],admAudit:['Журнал аудита','Audit-Log','Audit log'],admStats:['Сводка','Übersicht','Summary'],admSet:['Настройки сервера','Servereinstellungen','Server settings'],
- search:['Поиск по имени или ID','Suche nach Name oder ID','Search by name or ID'],find:['Найти','Suchen','Search'],all:['Все','Alle','All'],blockedF:['Заблокированные','Gesperrte','Blocked'],staffF:['Персонал','Team','Staff'],
- empty:['Ничего нет.','Nichts vorhanden.','Nothing here.'],load:['Загрузка…','Laden…','Loading…'],retry:['Повторить','Erneut versuchen','Retry'],more:['Ещё','Mehr','More'],
- status:['Статус','Status','Status'],active:['активен','aktiv','active'],blocked:['заблокирован','gesperrt','blocked'],created:['Создан','Erstellt','Created'],seen:['Был в сети','Zuletzt online','Last seen'],
- block:['Заблокировать','Sperren','Block'],unblock:['Разблокировать','Entsperren','Unblock'],setRole:['Назначить роль','Rolle zuweisen','Assign role'],
- blockQ:['Заблокировать {0}? Все его сеансы будут завершены.','{0} sperren? Alle Sitzungen werden beendet.','Block {0}? All their sessions will be ended.'],unblockQ:['Разблокировать {0}?','{0} entsperren?','Unblock {0}?'],roleQ:['Назначить {0} роль {1}? Его сеансы будут завершены.','{0} die Rolle {1} geben? Seine Sitzungen werden beendet.','Give {0} the role {1}? Their sessions will be ended.'],
- done:['Выполнено.','Erledigt.','Done.'],unchanged:['Без изменений.','Keine Änderung.','No change.'],reason:['Причина (необязательно)','Grund (optional)','Reason (optional)'],
- users:['Пользователей','Nutzer','Users'],blockedN:['Заблокировано','Gesperrt','Blocked'],
- setTfaStaff:['Обязательная 2FA для персонала','2FA-Pflicht für das Team','2FA required for staff'],setTfaAll:['2FA для всех с email','2FA für alle mit E-Mail','2FA for everyone with an email'],setSignup:['Регистрация открыта','Registrierung offen','Registration open'],save:['Сохранить','Speichern','Save'],
- offBanner:['Нет соединения: действия аккаунта недоступны.','Keine Verbindung: Kontofunktionen nicht verfügbar.','Offline: account actions are unavailable.'],
- updBanner:['Доступна новая версия.','Neue Version verfügbar.','A new version is available.'],updBtn:['Обновить','Aktualisieren','Update'],
- admBtn:['🛡 Панель управления','🛡 Verwaltung','🛡 Admin panel'],secBtn:['🔐 Безопасность и сеансы','🔐 Sicherheit & Sitzungen','🔐 Security & sessions'],
- actor:['Кто','Wer','Actor'],action:['Действие','Aktion','Action'],target:['Цель','Ziel','Target'],when:['Когда','Wann','When']
-};
-const t3=(k,...a)=>{const e=L3[k];if(!e)return k;let s=e[({ru:0,de:1})[S.lang]??2]??e[2];a.forEach((v,n)=>{s=s.split('{'+n+'}').join(v)});return s};
-const ERRK={server_misconfigured:'e_server_misconfigured',mail_not_configured:'e_mail',mail_domain_not_verified:'e_mail',mail_rate:'e_mail',mail_failed:'e_mail'};
-const e3=e=>{const c=e&&e.error;if(!c)return t3('e_server');const k=ERRK[c]||'e_'+c;return L3[k]?t3(k):t3('e_server')};
-const ST3=['MODERATOR','SENIOR_MODERATOR','ADMIN','OWNER'],RANK3={USER:0,MODERATOR:40,SENIOR_MODERATOR:60,ADMIN:80,OWNER:100};
-const isStaff3=u=>!!(u&&ST3.includes(u.role)),rank3=u=>RANK3[u&&u.role]??0;
-const busy3={};   // защита от повторной отправки: ключ -> true пока запрос выполняется
-async function once3(key,btn,f){if(busy3[key])return;busy3[key]=1;if(btn)btn.disabled=true;try{return await f()}finally{delete busy3[key];if(btn&&btn.isConnected)btn.disabled=false}}
-const h3=s=>mpEsc(s);
-function shell3(title,body,hs){ui(title,RC_MK+`<div class="mw3" data-keep-lang>${body}</div>`,hs)}
-function msg3(txt,ok){const m=document.querySelector('#m3');if(m){m.textContent=txt;m.dataset.ok=ok?'1':'0'}}
-const MSG3='<p class="hud" id="m3" role="status" aria-live="polite"></p>';
-/* ---- сессия закончилась на сервере (401 auth / blocked / WS 4003) ---- */
-function sessionLost3(reason){mpLeaveSafe3();S.mp.token=null;S.mp.user=null;x(S);mpAuth(false);const m=document.querySelector('#mpmsg');if(m)m.textContent=reason||t3('sessEnded')}
-function mpLeaveSafe3(){try{mpLeave()}catch{}}
-/* ---- 2FA ---- */
-function twofa3(ch,email,lang){let code='';
- shell3(t3('tfaT'),`<section class="card"><h3>${t3('tfaT')}</h3><p>${h3(t3('tfaP',email||''))}</p>
-  <input id="c3" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" aria-label="${t3('code')}" placeholder="••••••" style="letter-spacing:.5em;text-align:center;font-size:1.6em">${MSG3}</section>
-  <button class="primary" data-a="ok">${t3('verify')}</button><button data-a="re">${t3('resend')}</button><button data-a="cx">${t3('cancel')}</button>`,
- {ok:()=>go(),re:async()=>{const b=document.querySelector('[data-a=re]');await once3('2fa-re',b,async()=>{msg3(t3('wait'));try{const r=await mpApi('POST','/api/login/2fa/resend',{challenge:ch,lang:S.lang==='ru'?'ru':'en'});ch=r.challenge;msg3(t3('tfaSent'),1)}catch(e){msg3(e3(e))}})},cx:()=>{ch=null;mpAuth(false)}});
- const inp=document.querySelector('#c3');inp.focus();inp.addEventListener('input',()=>{inp.value=inp.value.replace(/\D/g,'').slice(0,6);if(inp.value.length===6)go()});inp.addEventListener('keydown',ev=>{if(ev.key==='Enter')go()});
- async function go(){const v=inp.value;if(!/^\d{6}$/.test(v)){msg3(t3('tfaFmt'));return}
-  await once3('2fa-go',document.querySelector('[data-a=ok]'),async()=>{msg3(t3('wait'));
-   try{const r=await mpApi('POST','/api/login/2fa',{challenge:ch,code:v});inp.value='';ch=null;S.mp.token=r.token;S.mp.user=r.user;x(S);mpHome()}
-   catch(e){inp.value='';if(e&&e.error==='code_invalid'){msg3(t3('tfaLeft',e.attempts_left))}else if(['code_expired','too_many_attempts','challenge_invalid'].includes(e&&e.error)){msg3(e3(e));ch=null;setTimeout(()=>mpAuth(false),2500)}else msg3(e3(e))}})}}
-/* ---- безопасность аккаунта ---- */
-async function sec3(){mpGuard(async()=>{const[me,ss]=await Promise.all([mpApi('GET','/api/me'),mpApi('GET','/api/sessions').catch(()=>({sessions:null}))]);const u=me.user;S.mp.user=u;x(S);
- const ev=u.email?`${h3(u.email)} (${t3(u.email_verified?'emailVer':'emailUnver')})`:t3('emailNone');
- shell3(t3('sec'),`<section class="card"><h3>${t3('sec')}</h3><p>${t3('role')}: <b data-keep>${h3(u.role)}</b></p><p>${t3('emailL')}: <span data-keep>${ev}</span></p><p>2FA: <b>${u.twofa?'✔':'—'}</b></p></section>
- <section class="card"><h3>${t3('setEmail')}</h3><input id="se" type="email" maxlength="254" autocomplete="email" placeholder="${t3('newEmail')}"><input id="sep" type="password" maxlength="100" autocomplete="current-password" placeholder="${t3('curPw')}"><button data-a="em">${t3('saveEmail')}</button></section>
- <section class="card"><h3>${t3('chPw')}</h3><input id="spo" type="password" maxlength="100" autocomplete="current-password" placeholder="${t3('curPw')}"><input id="spn" type="password" maxlength="100" autocomplete="new-password" placeholder="${t3('newPw')}"><button data-a="pw">${t3('chPw')}</button><p class="hud">${t3('forgot')}</p></section>
- <section class="card"><h3>${t3('sessions')}</h3>${ss.sessions&&ss.sessions.length?`<ul class="mplist">${ss.sessions.map(s=>`<li><span data-keep>${h3(s.label||'?')}${s.twofa?' 🔐':''}</span> ${s.current?`<small>${t3('cur')}</small>`:`<button data-a="rv" data-v="${+s.id}">${t3('revoke')}</button>`}</li>`).join('')}</ul>`:`<p>${t3('noSess')}</p>`}<button data-a="la">${t3('logoutAll')}</button></section>
- ${syncCard3()}${MSG3}<button data-a="dl">${t3('delAcc')}</button><button class="primary" data-a="back">${t3('back')}</button>`,
- {back:accScreen,
-  em:async()=>{await once3('em',document.querySelector('[data-a=em]'),async()=>{msg3(t3('wait'));try{await mpApi('POST','/api/me/email',{email:document.querySelector('#se').value.trim(),password:document.querySelector('#sep').value});document.querySelector('#sep').value='';msg3(t3('emailSaved'),1)}catch(e){msg3(e3(e))}})},
-  pw:async()=>{await once3('pw',document.querySelector('[data-a=pw]'),async()=>{msg3(t3('wait'));try{await mpApi('POST','/api/password',{old:document.querySelector('#spo').value,new:document.querySelector('#spn').value});document.querySelector('#spo').value=document.querySelector('#spn').value='';msg3(t3('pwDone'),1)}catch(e){msg3(e3(e))}})},
-  sy:()=>sync3run('manual'),syon:()=>{const m=smGet3();delete m.paused;smSet3(m);sync3run('manual')},
-  rv:async id=>{try{const r=await mpApi('POST','/api/sessions/revoke',{id:+id});if(r.current)return sessionLost3();sec3()}catch(e){msg3(e3(e))}},
-  la:()=>{if(!confirm(t3('logoutAllQ')))return;mpApi('POST','/api/logout/all').catch(()=>{}).finally(()=>sessionLost3(t3('ok')))},
-  dl:async()=>{const pw=prompt(t3('curPw'));if(!pw||!confirm(t3('delQ')))return;try{await mpApi('POST','/api/account/delete',{password:pw});mpLeaveSafe3();S.mp.token=null;S.mp.user=null;x(S);accScreen()}catch(e){msg3(e3(e))}}})})}
-/* ---- панель управления (права проверяет сервер; кнопки лишь не показываются, если роль заведомо недостаточна) ---- */
-function adm3(tab){const me=S.mp&&S.mp.user;if(!isStaff3(me))return mpHome();tab=tab||'users';const r=rank3(me);
- const tabs=[['users',t3('admUsers'),0],['reports',t3('admReports'),0],['stats',t3('admStats'),80],['audit',t3('admAudit'),100],['set',t3('admSet'),100]].filter(t=>r>=t[2]);
- shell3(t3('adm'),`<nav class="mpseg" aria-label="${t3('adm')}">${tabs.map(t=>`<button data-a="tab" data-v="${t[0]}" ${t[0]===tab?'class="primary" aria-current="page"':''}>${t[1]}</button>`).join('')}</nav><section class="card" id="adm3body"><p>${t3('load')}</p></section>${MSG3}<button class="primary" data-a="back">${t3('back')}</button>`,{tab:v=>adm3(v),back:mpHome});
- const box=document.querySelector('#adm3body'),fail=(e,again)=>{if(e&&(e.error==='auth'))return sessionLost3();box.innerHTML=`<p>${h3(e3(e))}</p><button data-r>${t3('retry')}</button>`;box.querySelector('[data-r]').onclick=again};
- const run={users:()=>admUsers3(box,fail),reports:()=>admReports3(box,fail),stats:()=>admStats3(box,fail),audit:()=>admAudit3(box,fail),set:()=>admSettings3(box,fail)};(run[tab]||run.users)()}
-const fmt3=ts=>{try{return ts?new Date(ts).toLocaleString(S.lang==='ru'?'ru-RU':S.lang==='de'?'de-DE':'en-GB'):'—'}catch{return'—'}};
-let admQ3={q:'',f:'all'};
-async function admUsers3(box,fail){const me=S.mp.user;
- box.innerHTML=`<div class="grid"><input id="aq" maxlength="24" value="${h3(admQ3.q)}" placeholder="${t3('search')}" aria-label="${t3('search')}"><select id="af" data-nosort aria-label="filter"><option value="all">${t3('all')}</option><option value="blocked">${t3('blockedF')}</option><option value="staff">${t3('staffF')}</option></select><button id="ago">${t3('find')}</button></div><div id="alist"><p>${t3('load')}</p></div>`;
- box.querySelector('#af').value=admQ3.f;const list=box.querySelector('#alist');
- const load=async()=>{admQ3.q=box.querySelector('#aq').value.trim();admQ3.f=box.querySelector('#af').value;list.innerHTML=`<p>${t3('load')}</p>`;
-  try{const r=await mpApi('GET','/api/admin/users?limit=50'+(admQ3.q?'&q='+encodeURIComponent(admQ3.q):''));let us=r.users;if(admQ3.f==='blocked')us=us.filter(u=>u.status==='blocked');if(admQ3.f==='staff')us=us.filter(u=>u.role!=='USER');
-   list.innerHTML=us.length?`<ul class="mplist adm3">${us.map(u=>`<li><div><b data-keep>${h3(u.name||u.username)}</b> <small data-keep>${h3(u.id)} · ${h3(u.username)}</small><br><small>${h3(u.role)} · ${t3(u.status==='blocked'?'blocked':'active')}${u.email!==undefined?' · '+h3(u.email||'—'):''}</small></div><button data-id="${h3(u.id)}">›</button></li>`).join('')}</ul>`:`<p>${t3('empty')}</p>`;
-   list.querySelectorAll('button[data-id]').forEach(b=>b.onclick=()=>admCard3(us.find(u=>u.id===b.dataset.id)))}catch(e){fail(e,load)}};
- box.querySelector('#ago').onclick=load;box.querySelector('#aq').addEventListener('keydown',ev=>{if(ev.key==='Enter')load()});box.querySelector('#af').onchange=load;load()}
-function admCard3(u){const me=S.mp.user,r=rank3(me),tr=RANK3[u.role]??0,self=u.id===me.id;
- const canTouch=!self&&u.role!=='OWNER'&&tr<r,canBlock=canTouch&&(u.role==='USER'||r>=80),roles=['USER','MODERATOR','SENIOR_MODERATOR','ADMIN'].filter(x=>RANK3[x]<r&&x!==u.role);
- shell3(t3('adm'),`<section class="card"><h3 data-keep>${h3(u.name||u.username)}</h3><p data-keep>${h3(u.id)} · ${h3(u.username)}</p><p>${t3('role')}: <b data-keep>${h3(u.role)}</b></p><p>${t3('status')}: ${t3(u.status==='blocked'?'blocked':'active')}</p><p>${t3('created')}: ${fmt3(u.created)}</p><p>${t3('seen')}: ${fmt3(u.last_seen)}</p>${u.email!==undefined?`<p>${t3('emailL')}: <span data-keep>${h3(u.email||'—')}</span></p>`:''}</section>
-  ${canBlock?`<section class="card"><input id="rs" maxlength="100" placeholder="${t3('reason')}">${u.status==='blocked'?`<button data-a="ub">${t3('unblock')}</button>`:`<button data-a="bl">${t3('block')}</button>`}</section>`:''}
-  ${canTouch&&roles.length&&r>=80?`<section class="card"><h3>${t3('setRole')}</h3><select id="rl" data-nosort>${roles.map(x=>`<option>${x}</option>`).join('')}</select><button data-a="rl">${t3('setRole')}</button></section>`:''}${MSG3}<button class="primary" data-a="back">${t3('back')}</button>`,
- {back:()=>adm3('users'),
-  bl:()=>act('block',t3('blockQ',u.name||u.username)),ub:()=>act('unblock',t3('unblockQ',u.name||u.username)),
-  rl:()=>{const role=document.querySelector('#rl').value;act('role',t3('roleQ',u.name||u.username,role),role)}});
- async function act(kind,q,role){if(!confirm(q))return;await once3('adm-'+kind,null,async()=>{msg3(t3('wait'));try{const body=kind==='role'?{id:u.id,role,confirm:true}:{id:u.id,confirm:true,reason:(document.querySelector('#rs')||{}).value||''};const r=await mpApi('POST','/api/admin/'+kind,body);msg3(t3(r.unchanged?'unchanged':'done'),1);setTimeout(()=>adm3('users'),700)}catch(e){if(e&&e.error==='auth')return sessionLost3();msg3(e3(e))}})}}
-async function admReports3(box,fail){const load=async()=>{try{const r=await mpApi('GET','/api/admin/reports');box.innerHTML=r.reports.length?`<ul class="mplist adm3">${r.reports.map(x=>`<li><div><small data-keep>${h3(x.reporter)} → ${h3(x.target)} · ${fmt3(x.created)}</small><br><span data-keep>${h3(x.reason)}</span></div></li>`).join('')}</ul>`:`<p>${t3('empty')}</p>`}catch(e){fail(e,load)}};load()}
-async function admStats3(box,fail){const load=async()=>{try{const r=await mpApi('GET','/api/admin/stats');box.innerHTML=`<p>${t3('users')}: <b>${+r.users}</b></p><p>${t3('blockedN')}: <b>${+r.blocked}</b></p><ul>${Object.entries(r.roles||{}).map(([k,v])=>`<li data-keep>${h3(k)}: ${+v}</li>`).join('')}</ul>`}catch(e){fail(e,load)}};load()}
-async function admAudit3(box,fail){let before=0,all=[];const draw=more=>{box.innerHTML=all.length?`<div class="adm3scroll"><table class="adm3t"><thead><tr><th>${t3('when')}</th><th>${t3('actor')}</th><th>${t3('action')}</th><th>${t3('target')}</th></tr></thead><tbody>${all.map(x=>`<tr><td>${fmt3(x.created)}</td><td data-keep>${h3(x.actor_pid||'—')}</td><td data-keep>${h3(x.action)}</td><td data-keep>${h3(x.target_pid||'—')}</td></tr>`).join('')}</tbody></table></div>${more?`<button data-more>${t3('more')}</button>`:''}`:`<p>${t3('empty')}</p>`;const b=box.querySelector('[data-more]');if(b)b.onclick=load};
- const load=async()=>{try{const r=await mpApi('GET','/api/admin/audit?limit=50'+(before?'&before='+before:''));all=all.concat(r.log);before=r.log.length?r.log[r.log.length-1].id:before;draw(r.log.length===50)}catch(e){fail(e,load)}};load()}
-async function admSettings3(box,fail){const load=async()=>{try{const r=await mpApi('GET','/api/admin/settings'),s=r.settings||{};const cb=(k,l)=>`<label class="chk"><input type="checkbox" data-k="${k}" ${s[k]==='1'?'checked':''}> ${t3(l)}</label>`;
- box.innerHTML=`${cb('twofa_staff','setTfaStaff')}${cb('twofa_all','setTfaAll')}${cb('signup_open','setSignup')}<button data-a>${t3('save')}</button>`;
- box.querySelector('button').onclick=async ev=>{await once3('adm-set',ev.target,async()=>{msg3(t3('wait'));const st={};box.querySelectorAll('[data-k]').forEach(i=>st[i.dataset.k]=i.checked?'1':'0');try{await mpApi('PUT','/api/admin/settings',{settings:st,confirm:true});msg3(t3('done'),1)}catch(e){msg3(e3(e))}})}}catch(e){fail(e,load)}};load()}
-/* ---- баннеры: нет сети / новая версия ---- */
-function banner3(id,txt,btn,fn){let b=document.getElementById(id);if(b)return b;b=document.createElement('div');b.id=id;b.setAttribute('role','status');b.className='mw3bar';b.innerHTML=`<span>${h3(txt)}</span>`+(btn?` <button>${h3(btn)}</button>`:'');if(btn)b.querySelector('button').onclick=fn;document.body.appendChild(b);return b}
-function net3(){const on=navigator.onLine!==false;const b=document.getElementById('mw3off');if(on&&b)b.remove();if(!on&&S&&S.mp&&S.mp.token)banner3('mw3off',t3('offBanner'))}
-addEventListener('mw-waiting',()=>banner3('mw3upd',t3('updBanner'),t3('updBtn'),()=>{navigator.serviceWorker.getRegistration().then(r=>{if(r&&r.waiting)r.waiting.postMessage({type:'skip'});setTimeout(()=>location.reload(),300)})}));
-addEventListener('online',net3);addEventListener('offline',net3);
-if('serviceWorker' in navigator){navigator.serviceWorker.addEventListener('message',ev=>{if(ev.data&&ev.data.type==='mw-update')banner3('mw3upd',t3('updBanner'),t3('updBtn'),()=>{navigator.serviceWorker.getRegistration().then(r=>{if(r&&r.waiting)r.waiting.postMessage({type:'skip'});setTimeout(()=>location.reload(),300)})})})}
-/* ---- WebSocket: токен через подпротокол mw.<token>; ?t= только как запасной вариант при самом первом неудачном рукопожатии ---- */
-const wsUrl3=()=>mpBase().replace(/^http/,'ws')+'/ws/'+MPR.code;
-async function wsLost3(){try{await mpApi('GET','/api/me')}catch(e){if(e&&(e.error==='auth'||e.error==='blocked')){sessionLost3(t3(e.error==='blocked'?'e_blocked':'sessEnded'));return true}}return false}
-/* ===== Синхронизация игрового прогресса (IndexedDB остаётся основным хранилищем; сервер — копия по user_id) =====
-   Правила: пустое/устаревшее никогда не затирает существующее; перед любым применением серверных данных делается резервная копия
-   в IndexedDB (backup-sync-*); счётчики объединяются по max, коллекции — объединением; сессионные/«кошелёк» поля — по времени. */
-Object.assign(L3,{
- syncT:['Синхронизация прогресса','Fortschritt synchronisieren','Progress sync'],
- s_ok:['Синхронизировано {0}','Synchronisiert {0}','Synced {0}'],s_off:['Нет сети — прогресс сохранён на устройстве, синхронизация позже.','Offline – Fortschritt ist lokal gespeichert, Sync später.','Offline – progress is saved locally, sync later.'],
- s_paused:['Синхронизация выключена для этого профиля.','Synchronisierung für dieses Profil aus.','Sync is off for this profile.'],s_err:['Сервер недоступен — повторим позже. Игра не блокируется.','Server nicht erreichbar – später erneut. Das Spiel läuft weiter.','Server unavailable – will retry. The game is not blocked.'],
- s_unsup:['Сервер не поддерживает синхронизацию прогресса.','Der Server unterstützt keine Fortschrittssynchronisierung.','The server does not support progress sync.'],s_busy:['Синхронизация…','Synchronisiere…','Syncing…'],s_idle:['Ещё не синхронизировано.','Noch nicht synchronisiert.','Not synced yet.'],
- s_other:['Этот профиль на устройстве связан с другим аккаунтом, поэтому синхронизация выключена. Для этого входа создайте отдельный профиль: Аккаунт → «Войти в существующий аккаунт».','Dieses Geräteprofil gehört zu einem anderen Konto, daher ist die Synchronisierung aus. Legen Sie für diese Anmeldung ein eigenes Profil an: Konto → „In bestehendes Konto einloggen“.','This device profile is tied to another account, so sync is off. Create a separate profile for this login: Account → "Sign in to an existing account".'],
- s_empty:['Сервер отказался принять пустой прогресс — существующие данные сохранены.','Der Server hat leeren Fortschritt abgelehnt – vorhandene Daten bleiben erhalten.','The server refused empty progress – existing data is kept.'],
- s_now:['Синхронизировать сейчас','Jetzt synchronisieren','Sync now'],s_on:['Включить синхронизацию','Synchronisierung einschalten','Turn sync on'],
- upQ:['Перенести прогресс этого устройства в ваш аккаунт? Тогда он станет доступен на других устройствах.','Den Fortschritt dieses Geräts in Ihr Konto übertragen? Dann ist er auf anderen Geräten verfügbar.','Move this device\'s progress into your account? It will then be available on your other devices.'],
- mergeQ:['В аккаунте уже есть прогресс, и на этом устройстве тоже. Объединить их? Лучшие результаты сохранятся, ничего не будет потеряно (резервная копия создаётся).','Im Konto und auf diesem Gerät gibt es Fortschritt. Zusammenführen? Die besten Ergebnisse bleiben erhalten, nichts geht verloren (Sicherung wird erstellt).','Your account and this device both have progress. Merge them? The best results are kept and nothing is lost (a backup is made).'],
- yes:['Да','Ja','Yes'],no:['Нет','Nein','No'],loaded:['Прогресс аккаунта загружен.','Konto-Fortschritt geladen.','Account progress loaded.'],merged:['Прогресс объединён.','Fortschritt zusammengeführt.','Progress merged.']});
-const PK3=['score','correct','streak','bestStreak','sharp','solved','countries','best','journey','wrong','games','coins','landmarks','stamps','unlocked','runs','recent','visited','capLevel','trip','tripsDone','daily','dailyStreak','dailyBest','dailyLast','stats','exp','adv','regions','customs','camp','medals','secret','secretLevel','world','rexp','rcLevel','marathon','quests','errors','campaign','regionx','regionq'];
-const LWW3=new Set(['coins','streak','dailyStreak','daily','trip','world','rexp','recent','quests','run']);
-const sync3={busy:false,timer:null,status:'idle',at:0,applying:false,lastH:null,off:false};
-const stab3=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.keys(x).sort().reduce((a,c)=>(a[c]=x[c],a),{}):x);
-const fnv3=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(16)+':'+s.length};
-const snap3=()=>{const o={};for(const k of PK3)if(S[k]!==undefined)o[k]=JSON.parse(JSON.stringify(S[k]));return o};
-const empty3=p=>!p||(!(+p.score)&&!(p.countries&&p.countries.length)&&!(+p.games)&&!(+p.correct)&&!(p.landmarks&&p.landmarks.length)&&!Object.keys(p.solved||{}).length);
-const smKey3=()=>{const u=S.mp&&S.mp.user;return u?'mw-sync:'+u.id+':'+mwKey():null};
-const smGet3=()=>{try{const k=smKey3();return k?JSON.parse(localStorage.getItem(k)||'null')||{}:{}}catch{return{}}};
-const smSet3=o=>{try{const k=smKey3();if(k)localStorage.setItem(k,JSON.stringify(o))}catch{}};
-const ownKey3=()=>'mw-owner:'+mwKey();
-function mrg3(a,b,newerA){if(a===undefined)return b;if(b===undefined)return a;
- if(a===null||b===null||typeof a!==typeof b||Array.isArray(a)!==Array.isArray(b))return newerA?a:b;
- if(typeof a==='number')return Math.max(a,b);if(typeof a==='boolean')return a||b;
- if(typeof a==='string')return(/^\d{4}-\d\d-\d\d/.test(a)&&/^\d{4}-\d\d-\d\d/.test(b))?(a>b?a:b):(newerA?a:b);
- if(Array.isArray(a)){const seen=new Set(),out=[];for(const v of[...a,...b]){const k=v&&typeof v==='object'?(v.key!==undefined?'k:'+v.key:JSON.stringify(v)):typeof v+':'+v;if(!seen.has(k)){seen.add(k);out.push(v)}}return out}
- const out={};for(const k of new Set([...Object.keys(a),...Object.keys(b)])){if(k==='__proto__')continue;out[k]=LWW3.has(k)?(k in a&&k in b?(newerA?a[k]:b[k]):(k in a?a[k]:b[k])):mrg3(a[k],b[k],newerA)}return out}
-async function backup3(){try{const c=JSON.parse(JSON.stringify(S));delete c.mp;await y('readwrite',t=>t.put(c,'backup-sync-'+Date.now()));const ks=(await y('readonly',t=>t.getAllKeys()))||[];for(const k of ks.filter(k=>String(k).startsWith('backup-sync-')).sort().slice(0,-5))await y('readwrite',t=>t.delete(k))}catch{}}
-async function apply3(P){sync3.applying=true;try{await backup3();for(const k of PK3)if(P[k]!==undefined)S[k]=P[k];init(S);await x(S)}finally{sync3.applying=false}
- if(document.querySelector('main header h1')&&!document.querySelector('.mw3'))try{E()}catch{}}
-function status3(s,extra){sync3.status=s;if(s==='ok')sync3.at=Date.now();const el=document.querySelector('#sync3st');if(el)el.textContent=stext3()}
-const stext3=()=>{const s=sync3.status;return s==='ok'?t3('s_ok',new Date(sync3.at).toLocaleTimeString()):s==='busy'?t3('s_busy'):s==='offline'?t3('s_off'):s==='paused'?t3('s_paused'):s==='other'?t3('s_other'):s==='error'?t3('s_err'):s==='unsup'?t3('s_unsup'):s==='empty'?t3('s_empty'):t3('s_idle')};
-function toast3(txt){const b=banner3('mw3toast',txt);b.firstChild.textContent=txt;clearTimeout(toast3.t);toast3.t=setTimeout(()=>b.remove(),4000)}
-function ask3(q){return new Promise(res=>{const d=document.createElement('div');d.className='mw3modal';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.innerHTML=`<div class="mw3box"><p>${h3(q)}</p><button class="primary" data-y>${t3('yes')}</button><button data-n>${t3('no')}</button></div>`;
- const done=v=>{d.remove();res(v)};d.querySelector('[data-y]').onclick=()=>done(true);d.querySelector('[data-n]').onclick=()=>done(false);document.body.appendChild(d);d.querySelector('[data-y]').focus()})}
-const dev3=()=>{try{return(navigator.userAgentData&&navigator.userAgentData.platform)||(/iPhone|iPad/.test(navigator.userAgent)?'iOS':/Android/.test(navigator.userAgent)?'Android':'Web')}catch{return'Web'}};
-const inGame3=()=>!!document.querySelector('[data-a=pick],[data-a=hint]');
-async function put3(base,data,m,tries=0){
- try{const r=await mpApi('PUT','/api/me/progress',{base,data,device:dev3()});m.rev=r.rev;m.hash=fnv3(stab3(data));smSet3(m);try{localStorage.setItem(ownKey3(),String(S.mp.user.id))}catch{}status3('ok');return true}
- catch(e){if(e&&e.error==='conflict'&&tries<3){const merged=mrg3(snap3(),e.data,true);if(stab3(merged)!==stab3(snap3()))await apply3(merged);return put3(e.rev,merged,m,tries+1)}
-  if(e&&e.error==='empty_progress'){status3('empty');try{const f=await mpApi('GET','/api/me/progress');if(f&&f.data&&!inGame3()){const merged=mrg3(snap3(),f.data,false);await apply3(merged);m.rev=f.rev;m.hash=fnv3(stab3(snap3()));smSet3(m)}}catch{}return false}throw e}}
-async function sync3core(reason){let m=smGet3();if(m.paused){status3('paused');return}
- const uid=String(S.mp.user.id),own=(()=>{try{return localStorage.getItem(ownKey3())}catch{return null}})();
- const local=snap3(),lh=fnv3(stab3(local)),lEmpty=empty3(local);
- if(own&&own!==uid&&!lEmpty){smSet3({...m,paused:true,other:true});status3('other');return}
- let r;try{r=await mpApi('GET','/api/me/progress'+(m.rev?'?since='+m.rev:''))}catch(e){if(e&&(e.error==='not_found'||e.error==='bad'))return status3('unsup');throw e}
- if(r.progress===null){if(lEmpty){status3('ok');return}
-  if(m.rev===undefined&&!m.consent){if(!await ask3(t3('upQ'))){smSet3({...m,paused:true});status3('paused');return}m.consent=1}
-  await put3(0,local,m);return}
- if(r.unchanged){if(lh===m.hash){status3('ok');return}
-  if(lEmpty){   // локально «обнулено», а на сервере прогресс есть: пустое НЕ отправляем, восстанавливаем с сервера
-   const f=await mpApi('GET','/api/me/progress');if(inGame3())return;const merged=mrg3(local,f.data,false);await apply3(merged);m.rev=f.rev;m.hash=fnv3(stab3(snap3()));smSet3(m);status3('ok');toast3(t3('loaded'));return}
-  await put3(m.rev,local,m);return}
- const server=r.data;
- if(!m.rev){   // первый раз на этом устройстве для этого аккаунта
-  if(lEmpty){if(inGame3())return;await apply3(server);m.rev=r.rev;m.hash=fnv3(stab3(snap3()));smSet3(m);try{localStorage.setItem(ownKey3(),uid)}catch{}status3('ok');toast3(t3('loaded'));return}
-  if(!await ask3(t3('mergeQ'))){smSet3({...m,paused:true});status3('paused');return}
-  m.consent=1;const merged=mrg3(local,server,false);await apply3(merged);await put3(r.rev,merged,m);toast3(t3('merged'));return}
- if(inGame3())return;                                  // не меняем состояние посреди вопроса — повторим позже
- if(lh===m.hash&&r.rev>m.rev){await apply3(server);m.rev=r.rev;m.hash=fnv3(stab3(snap3()));smSet3(m);status3('ok');toast3(t3('loaded'));return}
- const merged=mrg3(local,server,(m.lts||0)>=(r.updated||0));if(stab3(merged)!==stab3(local))await apply3(merged);await put3(r.rev,merged,m)}
-async function sync3run(reason){if(sync3.busy||sync3.off)return;const tok=S.mp&&S.mp.token;if(!tok||!S.mp.user)return;if(navigator.onLine===false){status3('offline');return}
- sync3.busy=true;status3('busy');try{await sync3core(reason)}catch(e){if(e&&e.error==='auth'){}else status3(e&&e.error==='offline'?'offline':'error')}finally{sync3.busy=false}}
-function syncSoon(){if(sync3.applying)return;if(!(S&&S.mp&&S.mp.token&&S.mp.user))return;
- try{const h=fnv3(stab3(snap3()));if(h!==sync3.lastH){sync3.lastH=h;const m=smGet3();m.lts=Date.now();smSet3(m)}}catch{}
- clearTimeout(sync3.timer);sync3.timer=setTimeout(()=>sync3run('change'),3500)}
-addEventListener('online',()=>sync3run('online'));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync3run('visible')});
-setInterval(()=>{if(document.visibilityState==='visible')sync3run('poll')},90000);setTimeout(()=>sync3run('start'),2500);
-function syncCard3(){return`<section class="card"><h3>${t3('syncT')}</h3><p class="hud" id="sync3st" role="status" aria-live="polite">${h3(stext3())}</p><button data-a="sy">${t3('s_now')}</button>${smGet3().paused&&!smGet3().other?`<button data-a="syon">${t3('s_on')}</button>`:''}</section>`}
-
 /* --- профиль --- */
 function mpProfile(){mpGuard(async()=>{const me=await mpApi('GET','/api/me'),u=me.user,st=me.stats;
  ui('Мой профиль',RC_MK+`<section class="card mphead">${mpAv(u.avatar)}<div><b data-keep>${mpEsc(u.name)}</b><br><small data-keep>${mpEsc(u.id)}</small></div></section>
@@ -2682,9 +2447,9 @@ function mpProfile(){mpGuard(async()=>{const me=await mpApi('GET','/api/me'),u=m
  <section class="card"><h3>Аватар</h3><div>${avPicker(u.avatar)}</div></section>
  <section class="card"><h3>Имя в игре</h3><input id="mpn" maxlength="20" value="${mpEsc(u.name)}"><button data-a="save">Сохранить имя</button></section>
  <section class="card"><h3>Кто может найти меня</h3><select id="mppr" data-nosort><option value="all"${u.privacy==='all'?' selected':''}>Все игроки</option><option value="friends"${u.privacy==='friends'?' selected':''}>Только по ID</option><option value="none"${u.privacy==='none'?' selected':''}>Никто (скрытый профиль)</option></select><p><small>Реальные имена, адреса и почта в игре не показываются.</small></p></section>
-${shareSec(u)} <p class="hud" id="mpmsg" role="status"></p><button data-a="sec3">${t3('secBtn')}</button>${isStaff3(u)?`<button data-a="adm3">${t3('admBtn')}</button>`:''}<button data-a="copy">📋 Скопировать мой ID</button><button data-a="out">Выйти из аккаунта</button><button class="primary" data-a="back">Назад</button>`,
+${shareSec(u)} <p class="hud" id="mpmsg" role="status"></p><button data-a="copy">📋 Скопировать мой ID</button><button data-a="out">Выйти из аккаунта</button><button class="primary" data-a="back">Назад</button>`,
  {av:async k=>{try{await mpApi('PATCH','/api/me',{avatar:k});mpProfile()}catch(e){mpFail(e,mpProfile)}},save:async()=>{try{await mpApi('PATCH','/api/me',{name:document.querySelector('#mpn').value});mpProfile()}catch(e){document.querySelector('#mpmsg').textContent=mpMsg(e)}},
-  sec3:sec3,adm3:()=>adm3(),copy:()=>{try{navigator.clipboard.writeText(u.id)}catch{}document.querySelector('#mpmsg').textContent=mpT('✅ ID скопирован.')},out:mpLogout,back:mpHome});
+  copy:()=>{try{navigator.clipboard.writeText(u.id)}catch{}document.querySelector('#mpmsg').textContent=mpT('✅ ID скопирован.')},out:mpLogout,back:mpHome});
  shareBind(u);document.querySelector('#mppr').onchange=async ev=>{try{await mpApi('PATCH','/api/me',{privacy:ev.target.value});document.querySelector('#mpmsg').textContent=mpT('✅ Сохранено.')}catch(e){document.querySelector('#mpmsg').textContent=mpMsg(e)}}})}
 /* --- друзья --- */
 function mpFriends(q){mpGuard(async()=>{const[fl,sr]=await Promise.all([mpApi('GET','/api/friends'),q?mpApi('GET','/api/users/search?q='+encodeURIComponent(q)):{users:null}]);const ids=new Set(fl.friends.map(f=>f.id));
@@ -2752,16 +2517,14 @@ function mpCountdown(ms){document.getElementById('mpcd')?.remove();const o=docum
 const MPS=n=>{MPR.screen=n;return'<i class="mpscr" hidden></i>'};
 const MPR={ws:null,code:null,hist:0,off:0,tm:null,hb:null,q:null,path:[],me:null,players:[],owner:null,cfg:null,answered:false,retry:0,left:false};
 function mpLeave(){mpStkOff();MPR.left=true;clearInterval(MPR.tm);clearInterval(MPR.hb);if(MPR.ws){try{MPR.ws.close()}catch{}}MPR.ws=null;MPR.code=null}
-function mpRoom(code){mpLeave();Object.assign(MPR,{left:false,code,q:null,path:[],players:[],owner:null,cfg:null,retry:0,fb:0,chk:0,final:null,reveal:null,phase:'conn'});
+function mpRoom(code){mpLeave();Object.assign(MPR,{left:false,code,q:null,path:[],players:[],owner:null,cfg:null,retry:0,final:null,reveal:null,phase:'conn'});
  mpShowConn();mpConnect()}
 function mpShowConn(msg){ui('Комната',MPS('conn')+RC_MK+`<section class="card"><p>${msg||'Подключение…'}</p></section><button data-a="leave">Выйти из комнаты</button>`,{leave:()=>{mpLeave();mpHome()}})}
 function mpConnect(){if(MPR.left)return;if(navigator.onLine===false){mpShowConn(mpEsc(MPERR.offline));return}
- const ws=MPR.fb===1?new WebSocket(wsUrl3()+'?t='+encodeURIComponent(S.mp.token)):new WebSocket(wsUrl3(),['mw.'+S.mp.token]);MPR.ws=ws;let opened=false;
+ const url=mpBase().replace(/^http/,'ws')+'/ws/'+MPR.code+'?t='+encodeURIComponent(S.mp.token),ws=new WebSocket(url);MPR.ws=ws;let opened=false;
  ws.onopen=()=>{opened=true;MPR.retry=0;clearInterval(MPR.hb);MPR.hb=setInterval(()=>mpSend({t:'ping'}),20000)};
  ws.onmessage=ev=>{let m;try{m=JSON.parse(ev.data)}catch{return}mpOn(m)};
- ws.onclose=ev=>{if(MPR.left||MPR.ws!==ws)return;clearInterval(MPR.hb);if(MPR.phase==='final')return;
-  if(ev&&ev.code===4003){mpLeave();wsLost3().then(l=>{if(!l)mpShowConn(t3('sessEnded'))});return}
-  if(!opened){if(MPR.retry===0)MPR.fb=1;else if(MPR.retry===1&&!MPR.chk){MPR.chk=1;wsLost3().then(l=>{if(l)MPR.left=true})}}
+ ws.onclose=()=>{if(MPR.left||MPR.ws!==ws)return;clearInterval(MPR.hb);if(MPR.phase==='final')return;
   if(!opened&&MPR.retry===0&&MPR.phase==='conn'){MPR.retry++;/* возможно нет доступа/комнаты */}
   if(++MPR.retry>12){mpShowConn(mpEsc(MPERR.room_closed)+'');return}
   document.querySelector('#mpconn')?.classList.add('show');if(MPR.phase==='conn')mpShowConn('Подключение…');
@@ -2872,7 +2635,7 @@ function accScreen(){pfSync();const p=PF(),cur=pfCur(),reg=!!(S.mp&&S.mp.token),
  <section class="card"><h3>Профили на этом устройстве</h3>${p.list.map(row).join('')}<p class="hud">Ограничение в 3 аккаунта действует только на этом устройстве, сервер его не проверяет. Прогресс профилей хранится отдельно.</p>${full?'<p class="hud" role="status">Достигнут лимит аккаунтов на этом устройстве. Максимум — 3 аккаунта.</p>':''}</section>
  <button data-a="srv">Онлайн-сервер</button><button class="primary" data-a="new" ${full?'disabled':''}>Создать аккаунт</button><button data-a="log" ${full?'disabled':''}>Войти в существующий аккаунт</button>
  ${reg?'<button data-a="prof">Профиль игрока</button><button data-a="sec">Пароль и удаление аккаунта</button><button data-a="out">Выйти из аккаунта</button>':'<button data-a="here">Зарегистрироваться в этом профиле</button>'}<button data-a="back">Назад</button>`,
- {back:()=>j(),srv:accSrv,new:()=>accNew(),log:()=>accNew(true),prof:()=>mpProfile(),sec:sec3,here:()=>mpAuth(true),out:()=>{mpApi('POST','/api/logout').catch(()=>{});try{mpLeave()}catch{}S.mp.token=null;S.mp.user=null;x(S);accScreen()}});
+ {back:()=>j(),srv:accSrv,new:()=>accNew(),log:()=>accNew(true),prof:()=>mpProfile(),sec:accSec,here:()=>mpAuth(true),out:()=>{mpApi('POST','/api/logout').catch(()=>{});S.mp.token=null;S.mp.user=null;x(S);accScreen()}});
  document.querySelectorAll('[data-a=sw]').forEach(b=>b.onclick=()=>pfSwitch(b.dataset.id));document.querySelectorAll('[data-a=del]').forEach(b=>b.onclick=()=>accDel(b.dataset.id))}
 function accSrv(){const cur=mpBase();
  ui('Аккаунт',RC_MK+`<section class="card"><h3>Онлайн-сервер</h3><p>Если онлайн-режимы не открываются в вашей сети, можно указать другой адрес сервера. Одиночная игра работает без сервера.</p><p class="hud" data-keep>${mpEsc(cur)}</p><input id="srv" maxlength="120" inputmode="url" autocapitalize="none" spellcheck="false" value="${mpEsc(cur)}"><button data-a="ss">Сохранить адрес</button><button data-a="sd">Адрес по умолчанию</button><button data-a="st">Проверить соединение</button><p class="hud" id="srvm" role="status"></p></section><button data-a="back">Назад</button>`,
@@ -3366,7 +3129,7 @@ if(!S.migrated){await backup();S.migrated=true}
 check();x(S);
 if(location.protocol.startsWith('http')){
  document.head.insertAdjacentHTML('beforeend','<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png">');
- navigator.serviceWorker?.register('sw.js').then(r=>{window.__mwReg=r;r.addEventListener('updatefound',()=>{const w=r.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)dispatchEvent(new Event('mw-waiting'))})});if(r&&r.waiting&&navigator.serviceWorker.controller)dispatchEvent(new Event('mw-waiting'));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{});
+ navigator.serviceWorker?.register('sw.js').catch(()=>{});
 }
 E();
 </script><script>/* 2.7: подготовка к оригинальному саундтреку Tabigat Studio. Файлов нет — звучит прежняя музыка. */
