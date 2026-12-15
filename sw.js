@@ -1,13 +1,15 @@
-const CORE='mw-core-1cba61fe',PHOTOS='mw-photos-2';
+const CORE='mw-core-3.0.1-7d72949a',PHOTOS='mw-photos-2';
 const FILES=['./','index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
-self.addEventListener('install',e=>e.waitUntil(caches.open(CORE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>(n.startsWith('mw-core-')&&n!==CORE)||n==='mw-photos').map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
+self.addEventListener('install',e=>e.waitUntil(caches.open(CORE).then(c=>c.addAll(FILES)).then(()=>caches.keys()).then(ks=>{if(!self.registration.active||ks.some(n=>n.startsWith('mw-core-')&&!n.startsWith('mw-core-3.0.1')))return self.skipWaiting();return self.clients.matchAll().then(cs=>cs.forEach(c=>c.postMessage({type:'mw-update'})))})));
+self.addEventListener('message',e=>{if(e.data&&e.data.type==='skip')self.skipWaiting()});
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(async k=>{const lg=k.some(n=>n.startsWith('mw-core-')&&!n.startsWith('mw-core-3.0.1'));await Promise.all(k.filter(n=>(n.startsWith('mw-core-')&&n!==CORE)||n==='mw-photos').map(n=>caches.delete(n)));await self.clients.claim();if(lg)(await self.clients.matchAll({type:'window'})).forEach(c=>{try{c.navigate(c.url)}catch{}})})));
 self.addEventListener('fetch',e=>{
  const q=e.request,u=new URL(q.url);if(q.method!=='GET')return;
  if(u.origin===location.origin&&u.pathname.includes('/music/')){e.respondWith(caches.open('mw-music-1').then(async c=>await c.match(q)||fetch(q).then(r=>{if(r.ok&&r.status===200)c.put(q,r.clone()).catch(()=>{});return r})));return}
  const photo=/(^|\.)(wikipedia|wikimedia)\.org$/.test(u.hostname)||(u.origin===location.origin&&u.pathname.includes('/photos/'));
  if(photo)e.respondWith(caches.open(PHOTOS).then(async c=>await c.match(q)||fetch(q).then(r=>{if(r.ok)c.put(q,r.clone()).catch(()=>{});return r})));
- else if(u.origin===location.origin)e.respondWith(caches.open(CORE).then(async c=>await c.match(q,{ignoreSearch:true})||fetch(q).catch(()=>q.mode==='navigate'?c.match('index.html'):Response.error())));
+ else if(u.origin===location.origin&&(q.mode==='navigate'||u.pathname.endsWith('/index.html')||u.pathname.endsWith('/')))e.respondWith((async()=>{const c=await caches.open(CORE);try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),4000);const r=await fetch(q,{signal:ac.signal,cache:'no-cache'});clearTimeout(t);if(r.ok)c.put(q.mode==='navigate'?'index.html':q,r.clone()).catch(()=>{});return r}catch{return await c.match(q,{ignoreSearch:true})||await c.match('index.html')||Response.error()}})());
+ else if(u.origin===location.origin)e.respondWith(caches.open(CORE).then(async c=>await c.match(q,{ignoreSearch:true})||fetch(q).then(r=>{if(r.ok)c.put(q,r.clone()).catch(()=>{});return r}).catch(()=>Response.error())));
 });
 
 /* ---- 3.0: push-уведомления (пустой push; текст выбирается здесь) ---- */
