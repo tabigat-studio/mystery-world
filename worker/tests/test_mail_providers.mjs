@@ -18,7 +18,7 @@ ok(calls[0].u==='https://api.mailjet.com/v3.1/send'&&calls[0].o.headers.authoriz
 ok(p.Messages[0].From.Email==='sender@example.test'&&p.Messages[0].From.Name==='Mystery World'&&p.Messages[0].To[0].Email==='u@example.test'&&p.Messages[0].TextPart.includes('123456'),'Mailjet sender, recipient and code payload');
 ok(!calls[0].o.body.includes('mj_TEST_KEY')&&!calls[0].o.body.includes('mj_TEST_SECRET'),'Mailjet keys not in body');
 ok(await run({...M,MAILJET_SECRET_KEY:undefined})==='mail_not_configured','Mailjet missing secret fails closed');
-mock(401,{ErrorMessage:'Sender address is not verified'});ok(await run(M)==='mail_domain_not_verified','Mailjet sender verification error');
+mock(400,{ErrorMessage:'Sender address is not verified'});ok(await run(M)==='mail_domain_not_verified','Mailjet sender verification error');
 mock(429);ok(await run(M)==='mail_rate','Mailjet 429 rate limit');
 mock(500);ok(await run(M)==='mail_failed','provider server error');
 globalThis.fetch=async()=>{throw new Error('network')};ok(await run(M)==='mail_failed','network error mapped safely');
