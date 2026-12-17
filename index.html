@@ -510,6 +510,26 @@ body #tabbar button{font-size:max(9.500px,.58rem)}
 #mpstkp.stkp2 .stkg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 #mpstkp.stkp2 .stkg button{min-width:0}#mpstkp.stkp2 .stkg button span:last-child{overflow-wrap:anywhere;line-height:1.15}
 @media (orientation:landscape) and (max-height:600px){#mpstkp.stkp2 .stkg{grid-template-columns:repeat(3,minmax(0,1fr))}#mpstkp.stkp2{width:min(480px,70vw)}}
+
+/* Mystery World 3.0.1 — responsive and accessibility fixes */
+.tabi{background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important;min-height:clamp(150px,30vw,210px);height:auto;aspect-ratio:900/282;overflow:visible}
+.i1{overflow:visible;padding-top:12px;padding-bottom:12px}
+.modes .card{min-width:0;overflow:visible;gap:12px}
+.modes .card h3,.modes .card p{min-width:0;overflow-wrap:anywhere;word-break:normal}
+.modes .card .primary{margin-top:auto;white-space:normal;min-width:0}
+.anv{min-width:0;max-width:100%;flex-wrap:wrap;overflow:hidden;align-items:flex-start}
+.anv img{width:clamp(64px,18vw,88px)!important;height:auto!important;max-width:25%;object-fit:contain;flex:0 0 auto}
+.anv>div{flex:1 1 180px;min-width:0;overflow-wrap:anywhere}
+.anv h3,.anv p{overflow-wrap:anywhere;word-break:normal;margin-left:0;margin-right:0}
+.mapbox{min-width:0}
+main .grid:has(+.mapbox){display:flex;gap:8px;justify-content:flex-start;flex-wrap:wrap}
+main .grid:has(+.mapbox)>button{width:54px;min-width:54px;max-width:54px;height:48px;min-height:48px;margin:0;padding:6px;font-size:1.15rem}
+.mw-photo:not(.revealed) figcaption b{display:none!important}
+.mw-photo figcaption small{font-size:.85rem}
+.mw-photo.nophoto{min-height:140px;background:#14264b;display:grid;place-items:center}
+.mw-photo.nophoto figcaption{position:static;min-height:140px;background:#14264b;color:#dbeafe;justify-content:center}
+.party{top:auto!important;bottom:calc(18px + env(safe-area-inset-bottom))!important;max-height:24vh;overflow:hidden}
+@media(max-width:520px){.anv{gap:10px;padding:12px}.modes .card{padding:12px}}
 </style><style id="mw3css">/* Mystery World 3.0.1 client layer */
 .mw3bar{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;max-width:92vw;padding:10px 16px;border-radius:14px;background:linear-gradient(135deg,#17306f,#0b1736);color:#eaf2ff;border:1px solid #3a63c9;box-shadow:0 6px 24px #0008;font:500 14px/1.35 system-ui,sans-serif}
 .mw3bar button{margin-left:8px;padding:4px 12px;border-radius:10px;border:1px solid #5c8cff;background:#2a56d6;color:#fff;font:inherit}
@@ -1041,7 +1061,7 @@ const HUNT=['landmarkCountry','landmark','landmarkContinent','feature'];
 const bag=(types,n)=>{let out=[];while(out.length<n){let b=shuffle(types);if(b[0]===out.at(-1))b.reverse();out.push(...b)}return out.slice(0,n)};
 
 /* ---------- общий вид вопроса ---------- */
-function photo(id,reveal=false){const p=DB[id],fallback=s.find(t=>t.placeId===id)?.image||'';return`<figure class="${reveal?'revealed':''}"><img src="photos/${id}.jpg" alt="Фотография места" onerror="if(!this.dataset.fallback){this.dataset.fallback='1';this.src='${fallback}'}else{this.onerror=null;this.parentNode.classList.add('nophoto');this.alt='Фотография недоступна'}" onload="this.dataset.loaded='1'"><figcaption><small>📷 Фото пока не загрузилось</small><b>${p.place}</b></figcaption></figure>`}
+function photo(id,reveal=false){const fallback=s.find(t=>t.placeId===id)?.image||'';return`<figure class="mw-photo ${reveal?'revealed':''}"><img src="photos/${id}.jpg" alt="Фотография достопримечательности" loading="eager" onerror="if(!this.dataset.fallback&&'${fallback}'){this.dataset.fallback='1';this.src='${fallback}'}else{this.onerror=null;this.parentNode.classList.add('nophoto');this.alt='Фотография недоступна'}" onload="this.dataset.loaded='1'"><figcaption><small>Фото временно недоступно</small><b>${reveal?(DB[id]?.place||''):''}</b></figcaption></figure>`}
 function qView(q){
  const done=q.picked!==null;
  // до ответа фото показывается, только если подпись не выдаёт ответ
@@ -1248,13 +1268,13 @@ k=T.countries=function(){oldCountries();const g=document.querySelector('main .gr
 function modesScreen(){
  const best=k=>k==='journey'?`Этап ${S.journey}/${l.length}${S.trip?` · маршрут ${S.trip.step}/8`:''}`:k==='exp'?`Лучший этап: ${S.exp.bestStage} · ${S.exp.bestScore} очк.`:k==='daily'?`Серия: ${S.dailyStreak} · лучшая ${S.dailyBest}`:`Лучший результат: ${S.best[k]||0}`;
  ui('Все режимы',`<div class="modes">${[...Object.entries(CLASSIC).map(([k,desc])=>[k,[C[k][0],C[k][1],desc]]),...Object.entries(MODES)].map(([k,[icon,name,desc]])=>`<section class="card"><h3>${icon} ${name}</h3><p>${desc}<br><small>${best(k)}</small></p><button class="primary" data-a="mode" data-v="${k}">Начать</button></section>`).join('')}</div>`,
- {mode:k=>CLASSIC[k]?T.play(k):lobby(k)});
+ {mode:k=>{window.__mwReturnToModes=true;return CLASSIC[k]?T.play(k):lobby(k)}});
 }
 const oldHome=E;
 E=function(){
  oldHome();
  const box=document.querySelector('main'),btn=(a,label,cls='')=>`<button class="${cls}" data-x="${a}">${label}</button>`;
- box.querySelector('.grid').insertAdjacentHTML('afterend',btn('modes',`🎮 Все режимы · ${Object.keys(CLASSIC).length+Object.keys(MODES).length}`,'primary')+`<div class="grid">${btn('daily','📅 Загадка дня')}${btn('exp','🎒 Экспедиция')}${btn('passport','🛂 Паспорт')}${btn('map','🗺 Карта мира')}</div>`);
+ box.querySelector('.grid').insertAdjacentHTML('afterend',btn('modes','🎮 Игровые режимы','primary')+`<div class="grid">${btn('daily','📅 Загадка дня')}${btn('exp','🎒 Экспедиция')}${btn('passport','🛂 Паспорт')}${btn('map','🗺 Карта мира')}</div>`);
  const go={modes:modesScreen,daily,exp:expLobby,passport,map:worldMap};
  box.querySelectorAll('[data-x]').forEach(b=>b.onclick=go[b.dataset.x]);
 };
@@ -1278,7 +1298,7 @@ const cname=i=>tr(DB[i].country,DE[i],DB[i].en);
 const oldInit=init;
 init=st=>{st=oldInit(st);st.lang||='ru';st.quests||={date:'',list:[],total:0,streak:0,best:0,last:''};return st};
 const langBar=()=>`<div class="langs" data-keep>${[['ru','Русский'],['de','Deutsch'],['en','English'],['it','Italiano'],['fr','Français']].map(([k,v])=>`<button class="${S.lang===k?'primary':''}" data-a="lang" data-v="${k}">${v}</button>`).join('')}</div>`;
-function page(title,body,again,acts={}){names();w();t(`<header><button class="back" data-a="home" aria-label="${tr('Назад','Zurück','Back')}">←</button><h2>${title}</h2></header>${body}`,{home:E,lang:v=>{S.lang=v;x(S);setLang();again()},...acts})}
+function page(title,body,again,acts={}){names();w();t(`<header><button class="back" data-a="home" aria-label="${tr('Назад','Zurück','Back')}">←</button><h2>${title}</h2></header>${body}`,{home:()=>{if(window.__mwReturnToModes){window.__mwReturnToModes=false;modesScreen()}else E()},lang:v=>{S.lang=v;x(S);setLang();again()},...acts})}
 function names(){MODES.marathon=['⚡',tr('Флаг-марафон','Flaggen-Marathon','Flag marathon'),tr('Угадайте как можно больше флагов за 60 секунд','Errate in 60 Sekunden möglichst viele Flaggen','Guess as many flags as you can in 60 seconds')]}
 MODES.marathon=[];
 
@@ -3429,5 +3449,26 @@ var obs=new MutationObserver(window.__noobs?function(){}:sched);
 function start(){walk(document.body);obs.observe(document.body,{childList:true,subtree:true,characterData:true})}
 window.mwIcons={G:G,count:function(){return document.querySelectorAll('.mwi').length},RE:RE};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(start,50)});else setTimeout(start,50);
+})();
+</script><script>
+/* Fail-safe photo loading: never leave a player on an endless spinner. */
+(function(){
+ const timers=new WeakMap();
+ function watch(img){
+  if(!(img instanceof HTMLImageElement)||img.dataset.mwWatch)return;
+  img.dataset.mwWatch='1';
+  const fig=img.closest('figure');
+  const finish=()=>{const t=timers.get(img);if(t)clearTimeout(t)};
+  img.addEventListener('load',finish,{once:true});
+  img.addEventListener('error',finish);
+  timers.set(img,setTimeout(()=>{
+   if(img.dataset.loaded==='1'||img.complete&&img.naturalWidth>0)return;
+   if(fig){fig.classList.add('nophoto');const small=fig.querySelector('figcaption small');if(small)small.textContent='Фото сейчас недоступно. Можно продолжить игру.'}
+   img.removeAttribute('src');img.alt='Фотография временно недоступна';
+  },12000));
+ }
+ function scan(root){if(root.matches?.('img'))watch(root);root.querySelectorAll?.('img').forEach(watch)}
+ scan(document);
+ new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1)scan(n)}))).observe(document.documentElement,{childList:true,subtree:true});
 })();
 </script></body></html>
