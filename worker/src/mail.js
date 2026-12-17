@@ -27,8 +27,16 @@ export async function sendCode(env,to,code,lang='ru'){
  const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),8000);
  let res;try{res=await fetch(url,{method:'POST',signal:ac.signal,headers,body:JSON.stringify(payload)})}
  catch{throw new MailError('mail_failed')}finally{clearTimeout(tm)}
- if(res.ok)return{sent:true};
- let data={};try{data=await res.json()}catch{}
+ let data={};
+ if(res.ok){
+  if(provider==='resend')return{sent:true};
+  try{data=await res.json()}catch{throw new MailError('mail_failed')}
+  if(data&&Array.isArray(data.Messages)&&data.Messages[0]&&data.Messages[0].Status==='success')return{sent:true};
+  const body=JSON.stringify(data).toLowerCase();
+  if(/sender|domain|verif|email|from/.test(body))throw new MailError('mail_domain_not_verified');
+  throw new MailError('mail_failed');
+ }
+ try{data=await res.json()}catch{}
  if(res.status===429)throw new MailError('mail_rate');
  const msg=JSON.stringify(data).toLowerCase();
  if((res.status===400||res.status===401||res.status===403||res.status===422)&&/sender|domain|verif|email|from|authentication|api key|unauthor/.test(msg))throw new MailError('mail_domain_not_verified');
