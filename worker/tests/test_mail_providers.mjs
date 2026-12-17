@@ -10,6 +10,16 @@ calls=[];mock(200);ok(await run(R)===null,'Resend successful response');
 ok(calls[0].u==='https://api.resend.com/emails'&&calls[0].o.headers.authorization==='Bearer re_TEST_KEY','Resend auth header');
 ok(!calls[0].o.body.includes('re_TEST_KEY'),'Resend key not in body');
 mock(429);ok(await run(R)==='mail_rate','Resend 429 rate limit');
+ok(await run({RESEND_API_KEY:'k'})==='mail_not_configured','Resend missing MAIL_FROM fails closed');
+ok(JSON.parse(calls[0].o.body).to[0]==='u@example.test'&&JSON.parse(calls[0].o.body).text.includes('123456'),'Resend recipient and code payload');
+mock(422,{message:'You can only send testing emails to your own email address'});ok(await run(R)==='mail_domain_not_verified','Resend testing-recipient restriction');
+const T={RESEND_API_KEY:'re_TEST_KEY',MAIL_FROM:'Mystery World <onboarding@resend.dev>'};
+calls=[];mock(200);ok(await run(T)==='mail_domain_not_verified'&&calls.length===0,'resend.dev blocked outside test mode');
+ok(await run({...T,MAIL_TEST_MODE:'1',RESEND_ACCOUNT_EMAIL:'me@example.test'},'other@example.test')==='mail_domain_not_verified','resend.dev test mode blocks other recipients');
+ok(await run({...T,MAIL_TEST_MODE:'1',RESEND_ACCOUNT_EMAIL:'me@example.test'},'ME@example.test')===null,'resend.dev test mode permits verified account email');
+ok(await run({...M,MAIL_FROM:'not-an-email'})==='mail_not_configured','Mailjet invalid sender address fails closed');
+const savedLog=console.log,savedError=console.error,logged=[];console.log=(...a)=>logged.push(a.join(' '));console.error=(...a)=>logged.push(a.join(' '));mock(200,{Messages:[{Status:'success'}]});await run(M);console.log=savedLog;console.error=savedError;ok(!logged.join(' ').match(/123456|mj_TEST_KEY|mj_TEST_SECRET/),'no code or provider credentials written to logs');
+
 mock(403,{message:'domain not verified'});ok(await run(R)==='mail_domain_not_verified','Resend sender verification error');
 const M={MAIL_PROVIDER:'mailjet',MAILJET_API_KEY:'mj_TEST_KEY',MAILJET_SECRET_KEY:'mj_TEST_SECRET',MAIL_FROM:'Mystery World <sender@example.test>'};
 calls=[];mock(200,{Messages:[{Status:'success'}]});ok(await run(M)===null,'Mailjet successful response');
