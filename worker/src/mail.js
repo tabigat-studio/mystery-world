@@ -1,9 +1,9 @@
 // Transactional 2FA email. Provider credentials are Cloudflare Worker Secrets only.
 import {hooks} from './devhooks.js';
 export class MailError extends Error{constructor(code){super(code);this.code=code}}
-const TEXT={ru:c=>`Код входа Mystery World: ${c}\nДействует 5 минут. Никому его не сообщайте. Если это были не вы — смените пароль.`,
- en:c=>`Mystery World sign-in code: ${c}\nValid for 5 minutes. Do not share it. If this wasn't you, change your password.`};
-const sender=raw=>{const s=String(raw||'').trim(),m=s.match(/^(.*?)\\s*<([^<>\\s]+@[^<>\\s]+)>$/);return m?{Name:m[1].replace(/^"|"$/g,''),Email:m[2]}:{Name:'Mystery World',Email:s}};
+const TEXT={ru:c=>'Код входа Mystery World: '+c+'\nДействует 5 минут. Никому его не сообщайте. Если это были не вы — смените пароль.',
+ en:c=>'Mystery World sign-in code: '+c+'\nValid for 5 minutes. Do not share it. If this wasn\'t you, change your password.'};
+const sender=raw=>{const s=String(raw||'').trim(),m=s.match(/^(.*?)\s*<([^<>\s]+@[^<>\s]+)>$/);return m?{Name:m[1].replace(/^"|"$/g,''),Email:m[2]}:{Name:'Mystery World',Email:s}};
 export async function sendCode(env,to,code,lang='ru'){
  if(hooks.mailCapture){await env.DB.prepare('INSERT OR REPLACE INTO rate(k,n,reset) VALUES(?,?,?)').bind('devmail:'+String(to).toLowerCase(),Number(code),Date.now()+600000).run();return{captured:true}}
  if(!env.MAIL_FROM)throw new MailError('mail_not_configured');
@@ -12,14 +12,14 @@ export async function sendCode(env,to,code,lang='ru'){
  if(provider==='mailjet'){
   if(!env.MAILJET_API_KEY||!env.MAILJET_SECRET_KEY)throw new MailError('mail_not_configured');
   const from=sender(env.MAIL_FROM);
-  if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(from.Email))throw new MailError('mail_not_configured');
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(from.Email))throw new MailError('mail_not_configured');
   url='https://api.mailjet.com/v3.1/send';
   headers={'authorization':'Basic '+btoa(String(env.MAILJET_API_KEY)+':'+String(env.MAILJET_SECRET_KEY)),'content-type':'application/json'};
   payload={Messages:[{From:from,To:[{Email:to}],Subject:lang==='ru'?'Код входа Mystery World':'Mystery World sign-in code',TextPart:(TEXT[lang]||TEXT.en)(code)}]};
  }else if(provider==='resend'){
   if(!env.RESEND_API_KEY)throw new MailError('mail_not_configured');
-  const from=String(env.MAIL_FROM),dom=(from.match(/@([^>\\s]+)>?\\s*$/)||[])[1]||'';
-  if(/(^|\\.)resend\\.dev$/i.test(dom)&&!(env.MAIL_TEST_MODE==='1'&&env.RESEND_ACCOUNT_EMAIL&&String(to).toLowerCase()===String(env.RESEND_ACCOUNT_EMAIL).toLowerCase()))throw new MailError('mail_domain_not_verified');
+  const from=String(env.MAIL_FROM),dom=(from.match(/@([^>\s]+)>\s*$/)||[])[1]||'';
+  if(/(^|\.)resend\.dev$/i.test(dom)&&!(env.MAIL_TEST_MODE==='1'&&env.RESEND_ACCOUNT_EMAIL&&String(to).toLowerCase()===String(env.RESEND_ACCOUNT_EMAIL).toLowerCase()))throw new MailError('mail_domain_not_verified');
   url='https://api.resend.com/emails';
   headers={'authorization':'Bearer '+env.RESEND_API_KEY,'content-type':'application/json'};
   payload={from,to:[to],subject:lang==='ru'?'Код входа Mystery World':'Mystery World sign-in code',text:(TEXT[lang]||TEXT.en)(code)};
