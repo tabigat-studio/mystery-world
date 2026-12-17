@@ -18,7 +18,7 @@ export async function sendCode(env,to,code,lang='ru'){
   payload={Messages:[{From:from,To:[{Email:to}],Subject:lang==='ru'?'Код входа Mystery World':'Mystery World sign-in code',TextPart:(TEXT[lang]||TEXT.en)(code)}]};
  }else if(provider==='resend'){
   if(!env.RESEND_API_KEY)throw new MailError('mail_not_configured');
-  const from=String(env.MAIL_FROM),dom=(from.match(/@([^>\s]+)>\s*$/)||[])[1]||'';
+  const from=String(env.MAIL_FROM),dom=(from.match(/@([^>\s]+)>?\s*$/)||[])[1]||'';
   if(/(^|\.)resend\.dev$/i.test(dom)&&!(env.MAIL_TEST_MODE==='1'&&env.RESEND_ACCOUNT_EMAIL&&String(to).toLowerCase()===String(env.RESEND_ACCOUNT_EMAIL).toLowerCase()))throw new MailError('mail_domain_not_verified');
   url='https://api.resend.com/emails';
   headers={'authorization':'Bearer '+env.RESEND_API_KEY,'content-type':'application/json'};
