@@ -1,0 +1,27 @@
+// Mail provider adapter unit tests; fetch is mocked, no real emails or network calls.
+import {sendCode,MailError} from '../src/mail.js';
+let pass=0,fail=0;const ok=(c,n)=>{c?(pass++,console.log('PASS',n)):(fail++,console.log('FAIL',n))};
+const real=globalThis.fetch;let calls=[];
+const mock=(status,body={})=>{globalThis.fetch=async(u,o)=>{calls.push({u,o});return new Response(JSON.stringify(body),{status})}};
+const run=async(env,to='u@example.test')=>{try{await sendCode(env,to,'123456','ru');return null}catch(e){return e instanceof MailError?e.code:'unexpected'}};
+const R={RESEND_API_KEY:'re_TEST_KEY',MAIL_FROM:'Mystery World <noreply@example.test>'};
+ok(await run({})==='mail_not_configured','no provider credentials fails closed');
+calls=[];mock(200);ok(await run(R)===null,'Resend successful response');
+ok(calls[0].u==='https://api.resend.com/emails'&&calls[0].o.headers.authorization==='Bearer re_TEST_KEY','Resend auth header');
+ok(!calls[0].o.body.includes('re_TEST_KEY'),'Resend key not in body');
+mock(429);ok(await run(R)==='mail_rate','Resend 429 rate limit');
+mock(403,{message:'domain not verified'});ok(await run(R)==='mail_domain_not_verified','Resend sender verification error');
+const M={MAIL_PROVIDER:'mailjet',MAILJET_API_KEY:'mj_TEST_KEY',MAILJET_SECRET_KEY:'mj_TEST_SECRET',MAIL_FROM:'Mystery World <sender@example.test>'};
+calls=[];mock(200,{Messages:[{Status:'success'}]});ok(await run(M)===null,'Mailjet successful response');
+const p=JSON.parse(calls[0].o.body);
+ok(calls[0].u==='https://api.mailjet.com/v3.1/send'&&calls[0].o.headers.authorization==='Basic '+btoa('mj_TEST_KEY:mj_TEST_SECRET'),'Mailjet endpoint and Basic auth');
+ok(p.Messages[0].From.Email==='sender@example.test'&&p.Messages[0].From.Name==='Mystery World'&&p.Messages[0].To[0].Email==='u@example.test'&&p.Messages[0].TextPart.includes('123456'),'Mailjet sender, recipient and code payload');
+ok(!calls[0].o.body.includes('mj_TEST_KEY')&&!calls[0].o.body.includes('mj_TEST_SECRET'),'Mailjet keys not in body');
+ok(await run({...M,MAILJET_SECRET_KEY:undefined})==='mail_not_configured','Mailjet missing secret fails closed');
+mock(200,{Messages:[{Status:'error',Errors:[{ErrorMessage:'Sender address is not verified'}]}]});ok(await run(M)==='mail_domain_not_verified','Mailjet 200 sender error response');
+mock(400,{ErrorMessage:'Sender address is not verified'});ok(await run(M)==='mail_domain_not_verified','Mailjet HTTP 400 sender verification error');
+mock(429);ok(await run(M)==='mail_rate','Mailjet 429 rate limit');
+mock(500);ok(await run(M)==='mail_failed','provider server error');
+globalThis.fetch=async()=>{throw new Error('network')};ok(await run(M)==='mail_failed','network error mapped safely');
+globalThis.fetch=real;
+console.log(`mail providers PASS=${pass} FAIL=${fail}`);process.exit(fail?1:0);
