@@ -1,3 +1,4 @@
+import {hooks} from './devhooks.js';
 /* Web Push без внешних сервисов: VAPID + пустой push; текст показывает Service Worker. */
 export const SLOT_DEFAULT=[600,900,1140];
 const WINDOW=44,MAXSEND=40,b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
@@ -15,7 +16,7 @@ export async function vapidHeaders(env,endpoint,t=Date.now()){const aud=new URL(
  p=b64u(enc(JSON.stringify({aud,exp:Math.floor(t/1000)+12*3600,sub:env.VAPID_SUB||'https://tabigat-studio.github.io/mystery-world/'}))),
  sig=await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},await signKey(env),enc(h+'.'+p));
  return{Authorization:`vapid t=${h}.${p}.${b64u(sig)}, k=${env.VAPID_PUBLIC}`,TTL:'3600',Urgency:'normal','Content-Length':'0'}}
-const endpointOk=(env,e)=>{if(typeof e!=='string'||e.length>600)return false;try{const u=new URL(e);return u.protocol==='https:'||(env.DEV==='1'&&u.hostname==='127.0.0.1')}catch{return false}};
+const endpointOk=(env,e)=>{if(typeof e!=='string'||e.length>600)return false;try{const u=new URL(e);return u.protocol==='https:'||(hooks.allowLoopbackPush&&u.hostname==='127.0.0.1')}catch{return false}};
 export function pushRoutes(R,{J,E,body,rl,now}){
  const ready=env=>!!(env.VAPID_PUBLIC&&env.VAPID_PRIVATE);
  R['GET /api/push/key']=async c=>J({enabled:ready(c.env),key:c.env.VAPID_PUBLIC||null});

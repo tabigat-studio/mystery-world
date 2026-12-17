@@ -1,0 +1,7 @@
+# ТОЛЬКО локальные тесты. Реальные секреты (RESEND_API_KEY, VAPID_PRIVATE, CODE_PEPPER, IP_PEPPER) задаются через `wrangler secret put` в Cloudflare.
+DEV=1
+MAIL_MODE=capture
+TWOFA_COOLDOWN_S=2
+TWOFA_SEND_LIMIT=50
+CODE_PEPPER=test-code-pepper
+IP_PEPPER=test-ip-pepper

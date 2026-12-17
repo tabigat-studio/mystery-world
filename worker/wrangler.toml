@@ -1,18 +1,25 @@
+# ===== Mystery World API — конфигурация Worker (Cloudflare Workers + D1 + Durable Objects) =====
+# ВАЖНО: database_id ниже — НАМЕРЕННО заглушка. Подставьте НАСТОЯЩИЙ id вашей D1 (имя базы: mystery-world-db):
+#   Cloudflare Dashboard -> Storage & Databases -> D1 SQL Database -> mystery-world-db -> "Database ID"
+#   или командой:  npx wrangler d1 list      (колонка uuid)
+# Пока стоит REPLACE_WITH_DATABASE_ID, `wrangler deploy` и `d1 ... --remote` не сработают — это защита от деплоя на чужую/несуществующую базу.
+# Реальный id не секрет, но в репозиторий его можно не коммитить: workflow'ы в proposals/ подставляют его на лету по имени базы.
 name = "mystery-world-api"
 main = "src/index.js"
 compatibility_date = "2024-11-01"
 
 [[d1_databases]]
-binding = "DB"
+binding = "DB"                     # код Worker использует env.DB
 database_name = "mystery-world-db"
-database_id = "REPLACE_WITH_DATABASE_ID"
-migrations_dir = "migrations"
+database_id = "REPLACE_WITH_DATABASE_ID"   # <- реальный Database ID (см. выше)
+migrations_dir = "migrations"      # 0001..0008; в Production применяются ТОЛЬКО вручную (см. DEPLOYMENT_GUIDE_RU.md)
 
+# Durable Object: игровые комнаты и WebSocket (/ws/<CODE>). Класс Room экспортируется из src/index.js.
 [[durable_objects.bindings]]
 name = "ROOM"
 class_name = "Room"
 
-[[migrations]]
+[[migrations]]                     # миграция КЛАССОВ Durable Objects (не D1!)
 tag = "v1"
 new_sqlite_classes = ["Room"]
 
@@ -20,5 +27,31 @@ new_sqlite_classes = ["Room"]
 crons = ["*/15 * * * *"]
 
 [vars]
-VAPID_PUBLIC = ""   # открытый VAPID-ключ из gen-vapid.mjs
+VAPID_PUBLIC = "BMrGf05bj21iCoXnELforECQpZblwLqBrSlWQCeWwPbXvQR6kC3HYd7j2RwpxHcCmdCvSeNoyuNNik-JvjcPBb8"   # ОТКРЫТЫЙ ключ (как в Cloudflare сейчас); пустое значение стёрло бы его при деплое и сломало push
+VAPID_SUB = "https://tabigat-studio.github.io/mystery-world/"
+
+# ===== STAGING (безопасный пробный стенд) =====
+# Отдельный Worker `mystery-world-api-staging`, ОТДЕЛЬНАЯ D1 и ОТДЕЛЬНЫЕ Durable Objects. С Production ничего общего.
+# Создайте базу:  npx wrangler d1 create mystery-world-db-staging   -> подставьте её id ниже (НЕ id Production!)
+# Деплой:         npx wrangler deploy --env staging
+# Миграции:       npx wrangler d1 migrations apply mystery-world-db-staging --env staging --remote   (только staging)
+# Секреты staging задаются отдельно:  npx wrangler secret put <ИМЯ> --env staging
+# Тестовый клиент: в приложении укажите адрес staging-Worker (поле mp.api) — Production не затрагивается.
+[env.staging]
+name = "mystery-world-api-staging"
+[[env.staging.d1_databases]]
+binding = "DB"
+database_name = "mystery-world-db-staging"
+database_id = "REPLACE_WITH_STAGING_DATABASE_ID"
+migrations_dir = "migrations"
+[[env.staging.durable_objects.bindings]]
+name = "ROOM"
+class_name = "Room"
+[[env.staging.migrations]]
+tag = "v1"
+new_sqlite_classes = ["Room"]
+[env.staging.triggers]
+crons = []                         # на staging фоновые задачи не запускаем
+[env.staging.vars]
+VAPID_PUBLIC = "BMrGf05bj21iCoXnELforECQpZblwLqBrSlWQCeWwPbXvQR6kC3HYd7j2RwpxHcCmdCvSeNoyuNNik-JvjcPBb8"   # ОТКРЫТЫЙ ключ (как в Cloudflare сейчас); пустое значение стёрло бы его при деплое и сломало push
 VAPID_SUB = "https://tabigat-studio.github.io/mystery-world/"

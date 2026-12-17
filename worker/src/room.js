@@ -7,6 +7,7 @@ export class Room{
  async load(){if(!this.S)this.S=(await this.st.storage.get('s'))||null;return this.S}
  async save(){await this.st.storage.put('s',this.S)}
  async fetch(req){
+  if(new URL(req.url).pathname==='/kick'){const pid=req.headers.get('x-pid'),w=this.ws.get(pid);if(w){try{w.close(4003,'session_ended')}catch{}}return new Response('ok')}   // закрыть сокет пользователя (блокировка / отзыв сеансов / смена пароля)
   if(req.headers.get('Upgrade')!=='websocket')return new Response('ws only',{status:426});
   const h=req.headers,me={uid:+h.get('x-uid'),pid:h.get('x-pid'),name:decodeURIComponent(h.get('x-name')),avatar:h.get('x-avatar')},cfg=JSON.parse(h.get('x-cfg'));
   await this.load();this.blk.set(me.pid,new Set(JSON.parse(h.get('x-blk')||'[]')));

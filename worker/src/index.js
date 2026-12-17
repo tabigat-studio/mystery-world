@@ -1,8 +1,12 @@
 import {MODES} from './questions.js';
 import {pushRoutes,pushRun} from './push.js';
+import {settings,needs2fa,maskEmail,effRole} from './sec.js';
+import {accountRoutes} from './accounts.js';
+import {adminRoutes} from './admin.js';
+import {progressRoutes} from './progress.js';
 export {Room} from './room.js';
-const H={'access-control-allow-origin':'*','access-control-allow-headers':'authorization,content-type','access-control-allow-methods':'GET,POST,PATCH,DELETE,OPTIONS','access-control-max-age':'86400'};
-const J=(d,s=200)=>new Response(JSON.stringify(d),{status:s,headers:{...H,'content-type':'application/json;charset=utf-8','cache-control':'no-store'}});
+const H={'access-control-allow-origin':'*','access-control-allow-headers':'authorization,content-type,sec-websocket-protocol','access-control-allow-methods':'GET,POST,PUT,PATCH,DELETE,OPTIONS','access-control-max-age':'86400'};
+const J=(d,s=200)=>new Response(JSON.stringify(d),{status:s,headers:{...H,'content-type':'application/json;charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'}});
 const E=(e,s=400)=>J({error:e},s);
 const enc=new TextEncoder(),hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''),unhex=h=>new Uint8Array(h.match(/../g).map(x=>parseInt(x,16)));
 const rndHex=n=>hex(crypto.getRandomValues(new Uint8Array(n)));
@@ -18,37 +22,24 @@ async function rl(env,key,limit,win){const t=now(),r=await env.DB.prepare('SELEC
  if(!r||r.reset<t){await env.DB.prepare('INSERT OR REPLACE INTO rate(k,n,reset) VALUES(?,1,?)').bind(key,t+win*1000).run();return true}
  if(r.n>=limit)return false;await env.DB.prepare('UPDATE rate SET n=n+1 WHERE k=?').bind(key).run();return true}
 const ip=r=>r.headers.get('cf-connecting-ip')||'local';
-async function auth(r,env,url){const h=r.headers.get('authorization')||'',t=h.startsWith('Bearer ')?h.slice(7):url.searchParams.get('t');if(!t||t.length!==64)return null;
- const u=await env.DB.prepare('SELECT u.* FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires>?').bind(await sha(t),now()).first();
- if(u&&now()-u.last_seen>30e3){await env.DB.prepare('UPDATE users SET last_seen=? WHERE id=?').bind(now(),u.id).run();u.last_seen=now()}return u?{...u,token:t}:null}
-const pub=(u,extra={})=>({id:u.pid,name:u.display,avatar:u.avatar,online:now()-u.last_seen<ONLINE,...extra});
-const me=u=>({id:u.pid,username:u.username,name:u.display,avatar:u.avatar,privacy:u.privacy,share:u.share||'mao'});
+async function auth(r,env,url,ws){const h=r.headers.get('authorization')||'';let t=h.startsWith('Bearer ')?h.slice(7):null;
+ // токен в URL (?t=) допустим ТОЛЬКО для WebSocket (браузер не умеет заголовки) и только пока env.WS_QUERY_TOKEN!=='0'; предпочтительно подпротокол "mw.<токен>"
+ if(!t&&ws){const sp=(r.headers.get('sec-websocket-protocol')||'').split(',').map(x=>x.trim()).find(x=>x.startsWith('mw.'));if(sp)t=sp.slice(3);else if(env.WS_QUERY_TOKEN!=='0')t=url.searchParams.get('t')}
+ if(!t||!/^[0-9a-f]{64}$/.test(t))return null;
+ let u=await env.DB.prepare('SELECT u.*,d.trusted dtrusted,d.revoked drevoked FROM sessions s JOIN users u ON u.id=s.user_id LEFT JOIN devices d ON d.token_hash=s.token_hash WHERE s.token_hash=? AND s.expires>?').bind(await sha(t),now()).first();
+ if(!u||u.drevoked===1)return null;
+ u=await effRole(env,u);                       // отозванный сеанс не оживает
+ if(u.status==='blocked')return 'blocked';                // заблокированный не работает по ранее выданному сеансу
+ if(needs2fa(u,await settings(env))&&u.dtrusted!==1)return null;   // fail closed: 2FA считается пройденной только по сеансу, выданному после проверки кода
+ if(now()-u.last_seen>30e3){await env.DB.batch([env.DB.prepare('UPDATE users SET last_seen=? WHERE id=?').bind(now(),u.id),env.DB.prepare('UPDATE devices SET last_active=? WHERE token_hash=?').bind(now(),await sha(t))]);u.last_seen=now()}return{...u,token:t}}
+const pub=(u,extra={})=>({id:u.pid,name:u.display,avatar:u.avatar,online:now()-u.last_seen<ONLINE,...(u.role&&u.role!=='USER'?{role:u.role}:{}),...extra});
+const me=u=>({id:u.pid,username:u.username,name:u.display,avatar:u.avatar,privacy:u.privacy,share:u.share||'mao',role:u.role||'USER',email:maskEmail(u.email),email_verified:!!u.email_verified,twofa:u.role==='OWNER'||u.twofa_required==1});
 const blocked=async(env,a,b)=>!!(await env.DB.prepare('SELECT 1 x FROM blocks WHERE (blocker=? AND blocked=?) OR (blocker=? AND blocked=?)').bind(a,b,b,a).first());
 const areFriends=async(env,a,b)=>!!(await env.DB.prepare('SELECT 1 x FROM friendships WHERE a=? AND b=?').bind(Math.min(a,b),Math.max(a,b)).first());
 const byPid=(env,pid)=>env.DB.prepare('SELECT * FROM users WHERE pid=?').bind(String(pid||'').toUpperCase()).first();
-async function session(env,uid){const t=rndHex(32);await env.DB.prepare('INSERT INTO sessions(token_hash,user_id,expires) VALUES(?,?,?)').bind(await sha(t),uid,now()+30*DAY).run();
- if(Math.random()<.05)await env.DB.prepare('DELETE FROM sessions WHERE expires<?').bind(now()).run();return t}
 async function stats(env,uid){const s=await env.DB.prepare("SELECT games,wins,points FROM leaderboard_entries WHERE user_id=? AND mode='all'").bind(uid).first();const a=await env.DB.prepare('SELECT key FROM achievements WHERE user_id=? ORDER BY created').bind(uid).all();return{games:s?.games||0,wins:s?.wins||0,points:s?.points||0,achievements:a.results.map(x=>x.key)}}
 /* ---------- маршруты ---------- */
 const R={};
-R['POST /api/register']=async(c)=>{const{r,env}=c;if(!await rl(env,'reg:'+ip(r),8,3600))return E('rate',429);
- const b=await body(r);if(!b)return E('bad');const un=String(b.username||'').toLowerCase(),pw=String(b.password||'');
- if(!/^[a-z0-9_]{3,20}$/.test(un))return E('username');if(pw.length<8||pw.length>100)return E('password');
- const disp=clean(b.name||un,20)||un,av=AV.includes(b.avatar)?b.avatar:'globe';
- if(await env.DB.prepare('SELECT 1 x FROM users WHERE username=?').bind(un).first())return E('taken',409);
- const salt=rndHex(16),hash=await pbk(pw,salt);
- for(let i=0;i<8;i++){const pid='MW-'+String(100000+Math.floor(Math.random()*900000));
-  try{const res=await env.DB.prepare('INSERT INTO users(pid,username,display,avatar,pass_hash,salt,last_seen,created) VALUES(?,?,?,?,?,?,?,?)').bind(pid,un,disp,av,hash,salt,now(),now()).run();
-   const u=await env.DB.prepare('SELECT * FROM users WHERE id=?').bind(res.meta.last_row_id).first();return J({token:await session(env,u.id),user:me(u)})}
-  catch(e){if(!/UNIQUE/i.test(String(e.message)))return E('server',500);if(/username/i.test(String(e.message)))return E('taken',409)}}
- return E('server',500)};
-R['POST /api/login']=async(c)=>{const{r,env}=c;if(!await rl(env,'login:'+ip(r),20,600))return E('rate',429);
- const b=await body(r);if(!b)return E('bad');const un=String(b.username||'').toLowerCase();
- if(!await rl(env,'loginu:'+un,8,600))return E('rate',429);
- const u=await env.DB.prepare('SELECT * FROM users WHERE username=?').bind(un).first();
- const h=u?await pbk(String(b.password||''),u.salt):'';if(!u||h!==u.pass_hash)return E('credentials',401);
- return J({token:await session(env,u.id),user:me(u)})};
-R['POST /api/logout']=async(c)=>{await c.env.DB.prepare('DELETE FROM sessions WHERE token_hash=?').bind(await sha(c.u.token)).run();return J({ok:1})};
 R['GET /api/me']=async(c)=>J({user:me(c.u),stats:await stats(c.env,c.u.id),badges:await badgesOf(c.env,c.u.id),geo:await geoOf(c.env,c.u.id)});
 R['POST /api/ping']=async(c)=>J({ok:1,now:now()});
 R['PATCH /api/me']=async(c)=>{const b=await body(c.r);if(!b)return E('bad');const u=c.u,sets=[],v=[];
@@ -58,15 +49,8 @@ R['PATCH /api/me']=async(c)=>{const b=await body(c.r);if(!b)return E('bad');cons
  if(b.share!==undefined){const sh=String(b.share);if(!/^[gmao]{0,4}$/.test(sh)||new Set(sh).size!==sh.length)return E('share');sets.push('share=?');v.push(sh)}
  if(sets.length)await c.env.DB.prepare(`UPDATE users SET ${sets.join(',')} WHERE id=?`).bind(...v,u.id).run();
  return J({user:me(await c.env.DB.prepare('SELECT * FROM users WHERE id=?').bind(u.id).first())})};
-R['POST /api/account/delete']=async(c)=>{const b=await body(c.r);if(!b)return E('bad');if(!await rl(c.env,'del:'+c.u.id,5,600))return E('rate',429);
- if(await pbk(String(b.password||''),c.u.salt)!==c.u.pass_hash)return E('credentials',401);
- await c.env.DB.prepare('DELETE FROM users WHERE id=?').bind(c.u.id).run();return J({ok:1})};
-R['POST /api/password']=async(c)=>{const b=await body(c.r);if(!b)return E('bad');if(!await rl(c.env,'pw:'+c.u.id,5,600))return E('rate',429);
- if(await pbk(String(b.old||''),c.u.salt)!==c.u.pass_hash)return E('credentials',401);const pw=String(b.new||'');if(pw.length<8||pw.length>100)return E('password');
- const salt=rndHex(16);await c.env.DB.prepare('UPDATE users SET salt=?,pass_hash=? WHERE id=?').bind(salt,await pbk(pw,salt),c.u.id).run();
- await c.env.DB.prepare('DELETE FROM sessions WHERE user_id=? AND token_hash<>?').bind(c.u.id,await sha(c.u.token)).run();return J({ok:1})};
 R['GET /api/users/search']=async(c)=>{const q=clean(c.url.searchParams.get('q'),24).toLowerCase();if(q.length<3)return J({users:[]});if(!await rl(c.env,'srch:'+c.u.id,30,60))return E('rate',429);
- let rows;if(/^mw-\d{6}$/.test(q))rows=(await c.env.DB.prepare("SELECT * FROM users WHERE pid=? AND privacy<>'none'").bind(q.toUpperCase()).all()).results;
+ let rows;if(/^mw-(\d{4}-)?\d{6}$/.test(q))rows=(await c.env.DB.prepare("SELECT * FROM users WHERE pid=? AND privacy<>'none'").bind(q.toUpperCase()).all()).results;
  else rows=(await c.env.DB.prepare("SELECT * FROM users WHERE privacy='all' AND (username LIKE ? ESCAPE '\\' OR lower(display) LIKE ? ESCAPE '\\') LIMIT 10").bind(q.replace(/[%_\\]/g,'\\$&')+'%',q.replace(/[%_\\]/g,'\\$&')+'%').all()).results;
  const out=[];for(const u of rows){if(u.id===c.u.id||await blocked(c.env,u.id,c.u.id))continue;out.push(pub(u))}return J({users:out})};
 const VER='3.0',EVENTS=[{id:'anniv30',badge:'anniv30',start:Date.UTC(2026,11,11),end:Date.UTC(2027,0,31,23,59,59),need:3}];
@@ -166,24 +150,28 @@ R['GET /api/leaderboard']=async(c)=>{const mode=MODES.includes(c.url.searchParam
  const rows=(await c.env.DB.prepare(`SELECT u.pid,u.display,u.avatar,l.games,l.wins,l.points FROM leaderboard_entries l JOIN users u ON u.id=l.user_id WHERE l.mode=? AND u.privacy<>'none'${sc?' AND (u.id=? OR u.id IN (SELECT CASE WHEN a=? THEN b ELSE a END FROM friendships WHERE a=? OR b=?))':''} ORDER BY l.points DESC LIMIT 20`).bind(...(sc?[mode,c.u.id,c.u.id,c.u.id,c.u.id]:[mode])).all()).results;
  return J({mode,top:rows.map((x,i)=>({rank:i+1,id:x.pid,name:x.display,avatar:x.avatar,games:x.games,wins:x.wins,points:x.points}))})};
 /* ---------- роутер ---------- */
-function match(method,path){const k=method+' '+path;if(R[k])return[R[k],{}];const m=path.match(/^\/api\/users\/([A-Za-z0-9-]{1,12})$/);if(m&&method==='GET'&&path!=='/api/users/search')return[R['GET /api/users/:id'],{id:m[1]}];return null}
-const PUBLIC=new Set(['POST /api/register','POST /api/login','GET /api/push/key','POST /api/push/subscribe','POST /api/push/unsubscribe']);
+function match(method,path){const k=method+' '+path;if(R[k])return[R[k],{}];const m=path.match(/^\/api\/users\/([A-Za-z0-9-]{1,16})$/);if(m&&method==='GET'&&path!=='/api/users/search')return[R['GET /api/users/:id'],{id:m[1]}];return null}
+const PUBLIC=new Set(['POST /api/register','POST /api/login','POST /api/login/2fa','POST /api/login/2fa/resend','GET /api/push/key','POST /api/push/subscribe','POST /api/push/unsubscribe']);
 pushRoutes(R,{J,E,body,rl,now});
+/** закрывает активные WebSocket пользователя во всех его живых комнатах (сеанс завершён / аккаунт заблокирован). Best-effort: рукопожатие всё равно перепроверяет сеанс. */
+async function kick(env,u){try{const rs=(await env.DB.prepare("SELECT r.code FROM room_players p JOIN rooms r ON r.code=p.code WHERE p.user_id=? AND r.status IN('open','playing') AND r.expires>? LIMIT 20").bind(u.id,now()).all()).results;
+ await Promise.all(rs.map(r=>env.ROOM.get(env.ROOM.idFromName(r.code)).fetch('https://room/kick',{headers:{'x-pid':u.pid}}).catch(()=>{})))}catch{}}
+const DEPS={J,E,body,rl,now,clean,AV,pbk,me,pub,ip,kick};accountRoutes(R,DEPS);adminRoutes(R,DEPS);progressRoutes(R,DEPS);
 export default{async scheduled(ev,env,ctx){ctx.waitUntil(pushRun(env).catch(e=>console.error('push',e&&e.stack||e)))},
 async fetch(r,env){const url=new URL(r.url);
- if(env.DEV==='1'&&url.pathname==='/__push_run')return J(await pushRun(env,+url.searchParams.get('now')||Date.now()));
  if(r.method==='OPTIONS')return new Response(null,{status:204,headers:H});
  try{
-  if(url.pathname==='/'||url.pathname==='/api')return J({name:'mystery-world-api',version:'3.0',ok:true});
+  if(url.pathname==='/'||url.pathname==='/api')return J({name:'mystery-world-api',version:'3.0.1',ok:true});
   const ws=url.pathname.match(/^\/ws\/([A-Z0-9]{6})$/);
-  if(ws){if(r.headers.get('Upgrade')!=='websocket')return E('ws_only',426);const u=await auth(r,env,url);if(!u)return E('auth',401);
+  if(ws){if(r.headers.get('Upgrade')!=='websocket')return E('ws_only',426);const u=await auth(r,env,url,true);if(u==='blocked')return E('blocked',403);if(!u)return E('auth',401);
    const room=await env.DB.prepare('SELECT * FROM rooms WHERE code=?').bind(ws[1]).first();if(!room||room.expires<now()||room.status==='closed')return E('room_not_found',404);
    const mem=await env.DB.prepare('SELECT 1 x FROM room_players WHERE code=? AND user_id=?').bind(ws[1],u.id).first();if(!mem)return E('forbidden',403);
    const bl=await env.DB.prepare('SELECT u.pid p FROM blocks b JOIN users u ON u.id=CASE WHEN b.blocker=? THEN b.blocked ELSE b.blocker END WHERE b.blocker=? OR b.blocked=?').bind(u.id,u.id,u.id).all();
    const h=new Headers({Upgrade:'websocket','x-blk':JSON.stringify((bl.results||[]).map(x=>x.p)),'x-uid':String(u.id),'x-pid':u.pid,'x-name':encodeURIComponent(u.display),'x-avatar':u.avatar,'x-cfg':JSON.stringify({code:room.code,owner:room.owner,mode:room.mode,rounds:room.rounds,secs:room.secs,max:room.max_players,kind:room.kind,pub:room.pub?1:0})});
-   return env.ROOM.get(env.ROOM.idFromName(room.code)).fetch('https://room/ws',{headers:h})}
+   const resp=await env.ROOM.get(env.ROOM.idFromName(room.code)).fetch('https://room/ws',{headers:h});const sp=(r.headers.get('sec-websocket-protocol')||'').split(',').map(x=>x.trim()).find(x=>x.startsWith('mw.'));
+   return(sp&&resp.webSocket)?new Response(null,{status:101,webSocket:resp.webSocket,headers:{'sec-websocket-protocol':sp}}):resp}
   const m=match(r.method,url.pathname);if(!m)return E('not_found',404);
   const key=r.method+' '+url.pathname;let u=null;
-  if(!PUBLIC.has(key)){u=await auth(r,env,url);if(!u)return E('auth',401)}
+  if(!PUBLIC.has(key)){u=await auth(r,env,url,false);if(u==='blocked')return E('blocked',403);if(!u)return E('auth',401)}
   return await m[0]({r,env,url,u,p:m[1]})}
  catch(e){console.error(e&&e.stack||e);return E('server',500)}}};
