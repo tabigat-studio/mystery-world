@@ -35,7 +35,7 @@ main>header h1{position:relative;padding-bottom:6px}main>header h1::after{conten
 .toast{position:fixed;left:16px;right:16px;top:16px;max-width:448px;margin:auto;background:#13804a;color:#fff;padding:14px;border-radius:16px;z-index:9;text-align:center;box-shadow:0 8px 30px #000a;animation:.3s in;pointer-events:none}
 .card button:not(.primary):not(.tile){color:#eef6ff}
 body[data-lang=de] main>header h1::after,body[data-lang=en] main>header h1::after{content:"Version 3.0.1"}
-.party{position:fixed;left:50%;top:18%;transform:translateX(-50%);width:min(300px,86vw);background:linear-gradient(145deg,#2563eb,#0e7490);border:2px solid #ecd58c;border-radius:24px;padding:16px;text-align:center;z-index:8;pointer-events:none;animation:party 1.5s both;box-shadow:0 20px 60px #000a}.party span{display:block;font-size:3rem}
+.party{position:fixed;left:50%;top:18%;transform:translateX(-50%);width:min(300px,86vw);background:linear-gradient(145deg,#2563eb,#0e7490);border:2px solid #ecd58c;border-radius:24px;padding:16px;text-align:center;z-index:8;pointer-events:none;animation:party 1.5s both;box-shadow:0 20px 60px #000a}figure:not(.revealed) figcaption b{display:none}figure:not(.revealed) figcaption small{display:none}.party{z-index:30}.party span{display:block;font-size:3rem}
 @keyframes party{0%{opacity:0;scale:.5}18%{opacity:1;scale:1.08}28%{scale:1}85%{opacity:1}100%{opacity:0}}
 .finale{text-align:center;border:2px solid #ecd58c;border-radius:24px;padding:16px;background:linear-gradient(160deg,#1d4ed8,#4c1d95)}.burst{font-size:4rem;animation:party-in .8s}@keyframes party-in{from{scale:.2;rotate:-40deg}}
 .mini{width:100%;background:#07142e;border-radius:12px;margin-bottom:12px}.mini .off{fill:#31517f}.mini .sel{fill:#ffcf4a;stroke:#fff;stroke-width:1.5}
@@ -1041,12 +1041,12 @@ const HUNT=['landmarkCountry','landmark','landmarkContinent','feature'];
 const bag=(types,n)=>{let out=[];while(out.length<n){let b=shuffle(types);if(b[0]===out.at(-1))b.reverse();out.push(...b)}return out.slice(0,n)};
 
 /* ---------- общий вид вопроса ---------- */
-function photo(id){const p=DB[id];return`<figure><img src="photos/${id}.jpg" alt="${p.place}" onerror="this.onerror=null;this.parentNode.classList.add('nophoto');this.src='${s.find(t=>t.placeId===id).image}'"><figcaption><small>📷 Фото пока не загрузилось</small><b>${p.place}</b></figcaption></figure>`}
+function photo(id,reveal=false){const p=DB[id],fallback=s.find(t=>t.placeId===id)?.image||'';return`<figure class="${reveal?'revealed':''}"><img src="photos/${id}.jpg" alt="Фотография места" onerror="if(!this.dataset.fallback){this.dataset.fallback='1';this.src='${fallback}'}else{this.onerror=null;this.parentNode.classList.add('nophoto');this.alt='Фотография недоступна'}" onload="this.dataset.loaded='1'"><figcaption><small>📷 Фото пока не загрузилось</small><b>${p.place}</b></figcaption></figure>`}
 function qView(q){
  const done=q.picked!==null;
  // до ответа фото показывается, только если подпись не выдаёт ответ
  const early=q.mode==='country'||q.mode==='city'||['landmarkCountry','landmarkContinent','feature','continent','neighbor'].includes(q.type)||(q.type==='capital'&&!DB[q.id].place.includes(DB[q.id].capital.slice(0,5)));
- return`${early||done?photo(q.id):''}<section class="card qcard">${q.flag?flagImg(q.flag,'bigflag'):''}<b>${q.text}</b>${q.hints.slice(0,q.shown).map(x=>`<p>💡 ${x}</p>`).join('')}</section>
+ return`${early||done?photo(q.id,done):''}<section class="card qcard">${q.flag?flagImg(q.flag,'bigflag'):''}<b>${q.text}</b>${q.hints.slice(0,q.shown).map(x=>`<p>💡 ${x}</p>`).join('')}</section>
  ${q.options.map((o,i)=>q.removed.includes(i)?'':`<button class="answer ${done?o===q.answer?'ok':i===q.picked?'bad':'':''}" data-a="pick" data-v="${i}" ${done?'disabled':''}>${o}</button>`).join('')}
  ${done?`<section class="card" role="status"><h3>${q.options[q.picked]===q.answer?`✅ Верно! +${q.gain}`:`❌ Неверно. Ответ: ${q.answer}`}</h3><p>${flagImg(q.id)} ${q.why}</p></section>`:''}`;
 }
@@ -1254,7 +1254,7 @@ const oldHome=E;
 E=function(){
  oldHome();
  const box=document.querySelector('main'),btn=(a,label,cls='')=>`<button class="${cls}" data-x="${a}">${label}</button>`;
- box.querySelector('.grid').insertAdjacentHTML('afterend',btn('modes','🎮 Все режимы · 10','primary')+`<div class="grid">${btn('daily','📅 Загадка дня')}${btn('exp','🎒 Экспедиция')}${btn('passport','🛂 Паспорт')}${btn('map','🗺 Карта мира')}</div>`);
+ box.querySelector('.grid').insertAdjacentHTML('afterend',btn('modes',`🎮 Все режимы · ${Object.keys(CLASSIC).length+Object.keys(MODES).length}`,'primary')+`<div class="grid">${btn('daily','📅 Загадка дня')}${btn('exp','🎒 Экспедиция')}${btn('passport','🛂 Паспорт')}${btn('map','🗺 Карта мира')}</div>`);
  const go={modes:modesScreen,daily,exp:expLobby,passport,map:worldMap};
  box.querySelectorAll('[data-x]').forEach(b=>b.onclick=go[b.dataset.x]);
 };
@@ -1514,11 +1514,11 @@ function secretFinish(ok){
 function secretPlay(){
  const g=S.secret,p=DB[g.id];
  ui('Тайное место',`<section class="card"><h3>${KIND[g.kind]}</h3><ol>${g.hints.slice(0,g.shown).map(h=>`<li>${h}</li>`).join('')}</ol></section>${!g.done&&g.shown<4?'<button data-a="hint">💡 Ещё подсказка (−25)</button>':''}
- ${g.done?`<section class="card" role="status"><h3>${g.ok?`✅ Верно! +${g.gain}`:`❌ Ответ: ${g.answer}`}</h3><p>${p.place} — ${p.country}</p></section>${photo(g.id)}<button class="primary" data-a="fresh">Следующая загадка</button>`
+ ${g.done?`<section class="card" role="status"><h3>${g.ok?`✅ Верно! +${g.gain}`:`❌ Ответ: ${g.answer}`}</h3><p>${p.place} — ${p.country}</p></section>${photo(g.id,true)}<button class="primary" data-a="fresh">Следующая загадка</button>`
  :g.level==='type'?'<label>Ваш ответ<input id="guess" autocomplete="off" maxlength="80"></label><p><small>Можно писать на любом из пяти языков игры. Регистр и диакритические знаки не важны.</small></p><button class="primary" data-a="check">Проверить</button><button data-a="give">Сдаюсь</button>'
  :g.options.map((o,i)=>`<button class="answer" data-a="pick" data-v="${i}">${o}</button>`).join('')}`,
  {hint:()=>{if(g.done||g.shown>=4)return;g.shown++;x(S);secretPlay()},pick:v=>secretFinish(g.options[+v]===g.answer),
- check:()=>{const v=norm(document.querySelector('#guess').value);if(!v)return;secretFinish([g.answer,...otherNames(g.answer,g.kind)].some(a=>norm(a)===v))},give:()=>secretFinish(false),fresh:secretNew});
+ check:()=>{const v=norm(document.querySelector('#guess').value);if(!v){const el=document.querySelector('#guess');el.setCustomValidity('Введите ответ.');el.reportValidity();return}secretFinish([g.answer,...otherNames(g.answer,g.kind)].some(a=>norm(a)===v))},give:()=>secretFinish(false),fresh:secretNew});
  document.querySelector('#guess')?.addEventListener('keydown',ev=>{if(ev.key==='Enter')document.querySelector('[data-a=check]').click()});
 }
 
@@ -1846,7 +1846,7 @@ function chainPlay(){
  ${run.msg?`<p class="hud" role="status">${run.msg}</p>`:''}
  ${run.done?resultCard('🔗','Цепочка собрана!',`<p>Очки: ${run.score}</p>`,'Новая цепочка'):`${stuck?'<p>Продолжить отсюда нельзя. Уберите последнюю страну.</p>':''}<select id="link" aria-label="Выбрать страну"><option value="">Выбрать страну из списка…</option>${[...IDS].sort((a,b)=>DB[a].country.localeCompare(DB[b].country,'ru')).map(i=>`<option value="${i}">${DB[i].country}</option>`).join('')}</select><button class="primary" data-a="add">Добавить в цепочку</button><button data-a="hint">💡 Подсказать страну (−15)</button><button data-a="undo" ${run.chain.length>(run.rule==='border'?1:0)?'':'disabled'}>↩ Убрать последнюю</button>`}`,
  {fresh:chainLobby,
- add:()=>{const i=document.querySelector('#link')?.value;if(!i||run.done)return;const err=chainError(run,i);if(err){fx(false);run.mistakes++;run.msg='❌ '+err}else{run.chain.push(i);fx(true);run.msg='✅ Страна подходит.'}chainFinish(run)},
+ add:()=>{const i=document.querySelector('#link')?.value;if(run.done)return;if(!i){run.msg='⚠️ Сначала выберите страну из списка.';chainPlay();return}const err=chainError(run,i);if(err){fx(false);run.mistakes++;run.msg='❌ '+err}else{run.chain.push(i);fx(true);run.msg='✅ Страна подходит.'}chainFinish(run)},
  hint:()=>{if(run.done)return;const o=nextOptions(run);if(!o.length)return;const known=o.filter(i=>EASY.includes(i)),i=rnd(known.length?known:o);run.hints++;run.chain.push(i);run.msg='💡 Добавлена подходящая страна.';chainFinish(run)},
  undo:()=>{if(run.done||run.chain.length<=(run.rule==='border'?1:0))return;run.chain.pop();run.msg='';x(S);chainPlay()}});
 }
