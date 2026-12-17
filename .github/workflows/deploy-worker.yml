@@ -40,6 +40,15 @@ jobs:
         run: |
           npx wrangler d1 execute mystery-world-db --remote --json --command "SELECT name FROM d1_migrations ORDER BY id" > applied.json
           bash scripts/check_required_migration.sh
+      - name: Require complete 3.0.1 backend before any production deploy
+        run: |
+          for f in src/accounts.js src/admin.js src/progress.js src/sec.js src/mail.js src/devhooks.js; do
+            test -s "$f" || { echo "::error::Missing required backend module: $f"; exit 1; }
+          done
+          grep -q 'accountRoutes' src/index.js || { echo "::error::accountRoutes not wired"; exit 1; }
+          grep -q 'adminRoutes' src/index.js || { echo "::error::adminRoutes not wired"; exit 1; }
+          grep -q 'progressRoutes' src/index.js || { echo "::error::progressRoutes not wired"; exit 1; }
+          grep -q 'PUT /api/me/progress' src/progress.js || { echo "::error::progress PUT route missing"; exit 1; }
       - name: Build and inspect production bundle (no deployment)
         run: |
           npx wrangler deploy --dry-run --outdir .bundle
