@@ -1,0 +1,23 @@
+name: Mystery World mail provider tests
+on:
+  pull_request:
+    paths:
+      - 'worker/src/mail.js'
+      - 'worker/src/devhooks.js'
+      - 'worker/tests/test_mail_providers.mjs'
+      - 'worker/package.json'
+      - '.github/workflows/test-mail.yml'
+permissions:
+  contents: read
+jobs:
+  mail-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check mail adapter syntax
+        run: node --check worker/src/mail.js
+      - name: Run mocked provider tests (no credentials or real emails)
+        run: npm run test:mail --prefix worker
