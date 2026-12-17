@@ -7,6 +7,7 @@ on:
       - 'worker/tests/test_mail_providers.mjs'
       - 'worker/package.json'
       - '.github/workflows/test-mail.yml'
+      - '.github/workflows/deploy-worker.yml'
 permissions:
   contents: read
 jobs:
