@@ -19,6 +19,9 @@ ok(await run({...T,MAIL_TEST_MODE:'1',RESEND_ACCOUNT_EMAIL:'me@example.test'},'o
 ok(await run({...T,MAIL_TEST_MODE:'1',RESEND_ACCOUNT_EMAIL:'me@example.test'},'ME@example.test')===null,'resend.dev test mode permits verified account email');
 mock(403,{message:'domain not verified'});ok(await run(R)==='mail_domain_not_verified','Resend sender verification error');
 const M={MAIL_PROVIDER:'mailjet',MAILJET_API_KEY:'mj_TEST_KEY',MAILJET_SECRET_KEY:'mj_TEST_SECRET',MAIL_FROM:'Mystery World <sender@example.test>'};
+const ML={mailjet_api_key:'mj_LOWER_KEY',mailjet_secret_key:'mj_LOWER_SECRET',MAIL_FROM:'Mystery World <sender@example.test>'};
+calls=[];mock(200,{Messages:[{Status:'success'}]});ok(await run(ML)===null,'lowercase Cloudflare secrets auto-select Mailjet');
+ok(calls[0].o.headers.authorization==='Basic '+btoa('mj_LOWER_KEY:mj_LOWER_SECRET'),'lowercase Cloudflare secrets authenticate correctly');
 const savedLog=console.log,savedError=console.error,logged=[];console.log=(...a)=>logged.push(a.join(' '));console.error=(...a)=>logged.push(a.join(' '));mock(200,{Messages:[{Status:'success'}]});await run(M);console.log=savedLog;console.error=savedError;ok(!logged.join(' ').match(/123456|mj_TEST_KEY|mj_TEST_SECRET/),'no code or provider credentials written to logs');
 
 ok(await run({...M,MAIL_FROM:'not-an-email'})==='mail_not_configured','Mailjet invalid sender address fails closed');
