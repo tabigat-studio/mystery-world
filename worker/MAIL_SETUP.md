@@ -5,9 +5,9 @@ The Worker supports **Mailjet** and Resend. Mailjet is prepared as the preferred
 ## Mailjet
 1. Create a Mailjet account and validate one sender email address in Mailjet. A custom sending domain may not be required if Mailjet accepts and validates that individual sender; approval and deliverability are provider-controlled.
 2. In Cloudflare Workers, add secrets:
-   - `MAILJET_API_KEY`
-   - `MAILJET_SECRET_KEY`
-   - `MAIL_FROM` — e.g. `Mystery World <verified-sender@example.com>`
+   - `mailjet_api_key`
+   - `mailjet_secret_key`
+   - `MAIL_FROM` — `Mystery World <malyuskinyt@gmail.com>` (must be validated as an active sender in Mailjet)
 3. When both Mailjet secrets are present, the Worker selects Mailjet automatically; `MAIL_PROVIDER=mailjet` may also be set explicitly.
 4. Deploy only after the backend and schema preflight pass.
 
