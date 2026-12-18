@@ -8,7 +8,7 @@ The Worker supports **Mailjet** and Resend. Mailjet is prepared as the preferred
    - `MAILJET_API_KEY`
    - `MAILJET_SECRET_KEY`
    - `MAIL_FROM` — e.g. `Mystery World <verified-sender@example.com>`
-3. Add a plain-text Worker variable `MAIL_PROVIDER=mailjet`.
+3. When both Mailjet secrets are present, the Worker selects Mailjet automatically; `MAIL_PROVIDER=mailjet` may also be set explicitly.
 4. Deploy only after the backend and schema preflight pass.
 
 The credentials are sent only in the HTTP Basic Authorization header to Mailjet's v3.1 API. They are never written to D1, client code, or logs. A Mailjet HTTP 200 response is treated as success only when the message-level status is `success`.
