@@ -10,7 +10,8 @@ export async function sendCode(env,to,code,lang='ru'){
  const provider=String(env.MAIL_PROVIDER||((env.mailjet_api_key&&env.mailjet_secret_key)||(env.MAILJET_API_KEY&&env.MAILJET_SECRET_KEY)?'mailjet':'resend')).toLowerCase();
  let url,headers,payload;
  if(provider==='mailjet'){
-  const apiKey=env.mailjet_api_key||env.MAILJET_API_KEY,secretKey=env.mailjet_secret_key||env.MAILJET_SECRET_KEY;\n  if(!apiKey||!secretKey)throw new MailError('mail_not_configured');
+  const apiKey=env.mailjet_api_key||env.MAILJET_API_KEY,secretKey=env.mailjet_secret_key||env.MAILJET_SECRET_KEY;
+  if(!apiKey||!secretKey)throw new MailError('mail_not_configured');
   const from=sender(env.MAIL_FROM);
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(from.Email))throw new MailError('mail_not_configured');
   url='https://api.mailjet.com/v3.1/send';
