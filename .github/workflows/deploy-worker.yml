@@ -51,9 +51,9 @@ jobs:
           grep -q "R\['PUT /api/me/progress'\]" src/progress.js || { echo "::error::progress PUT route missing"; exit 1; }
       - name: Verify transactional email provider is configured (read-only)
         run: |
-          curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \\
+          curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
             "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/mystery-world-api/secrets" > secret-names.json
-          curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \\
+          curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
             "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/mystery-world-api/settings" > worker-settings.json
           node <<'NODE'
           const fs=require('fs');
