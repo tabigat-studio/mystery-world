@@ -61,10 +61,10 @@ jobs:
           const settings=JSON.parse(fs.readFileSync('worker-settings.json','utf8')).result||{};
           const names=new Set((secretDoc.result||[]).map(x=>x.name));
           const bindings=new Map((settings.bindings||[]).map(x=>[x.name,x]));
-          const provider=String(bindings.get('MAIL_PROVIDER')?.text||settings.vars?.MAIL_PROVIDER||'resend').toLowerCase();
+          const provider=String(bindings.get('MAIL_PROVIDER')?.text||settings.vars?.MAIL_PROVIDER||(names.has('mailjet_api_key')&&names.has('mailjet_secret_key')?'mailjet':'resend')).toLowerCase();
           const from=names.has('MAIL_FROM')||bindings.has('MAIL_FROM')||Object.prototype.hasOwnProperty.call(settings.vars||{},'MAIL_FROM');
           if(!from){console.error('::error::MAIL_FROM is not configured in Worker');process.exit(1)}
-          if(provider==='mailjet'&&!(names.has('MAILJET_API_KEY')&&names.has('MAILJET_SECRET_KEY'))){console.error('::error::Mailjet API key pair is missing');process.exit(1)}
+          if(provider==='mailjet'&&!((names.has('MAILJET_API_KEY')&&names.has('MAILJET_SECRET_KEY'))||(names.has('mailjet_api_key')&&names.has('mailjet_secret_key')))){console.error('::error::Mailjet API key pair is missing');process.exit(1)}
           if(provider==='resend'&&!names.has('RESEND_API_KEY')){console.error('::error::RESEND_API_KEY is missing');process.exit(1)}
           if(!['mailjet','resend'].includes(provider)){console.error('::error::Unsupported MAIL_PROVIDER: '+provider);process.exit(1)}
           console.log('Transactional email provider preflight passed:',provider);
