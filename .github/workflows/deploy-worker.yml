@@ -40,6 +40,35 @@ jobs:
         run: |
           npx wrangler d1 execute mystery-world-db --remote --json --command "SELECT name FROM d1_migrations ORDER BY id" > applied.json
           bash scripts/check_required_migration.sh
+      - name: Require complete 3.0.1 backend before any production deploy
+        run: |
+          for f in src/accounts.js src/admin.js src/progress.js src/sec.js src/mail.js src/devhooks.js; do
+            test -s "$f" || { echo "::error::Missing required backend module: $f"; exit 1; }
+          done
+          grep -q 'accountRoutes' src/index.js || { echo "::error::accountRoutes not wired"; exit 1; }
+          grep -q 'adminRoutes' src/index.js || { echo "::error::adminRoutes not wired"; exit 1; }
+          grep -q 'progressRoutes' src/index.js || { echo "::error::progressRoutes not wired"; exit 1; }
+          grep -q "R\['PUT /api/me/progress'\]" src/progress.js || { echo "::error::progress PUT route missing"; exit 1; }
+      - name: Verify transactional email provider is configured (read-only)
+        run: |
+          curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \\
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/mystery-world-api/secrets" > secret-names.json
+          curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \\
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/mystery-world-api/settings" > worker-settings.json
+          node <<'NODE'
+          const fs=require('fs');
+          const secretDoc=JSON.parse(fs.readFileSync('secret-names.json','utf8'));
+          const settings=JSON.parse(fs.readFileSync('worker-settings.json','utf8')).result||{};
+          const names=new Set((secretDoc.result||[]).map(x=>x.name));
+          const bindings=new Map((settings.bindings||[]).map(x=>[x.name,x]));
+          const provider=String(bindings.get('MAIL_PROVIDER')?.text||settings.vars?.MAIL_PROVIDER||(names.has('mailjet_api_key')&&names.has('mailjet_secret_key')?'mailjet':'resend')).toLowerCase();
+          const from=names.has('MAIL_FROM')||bindings.has('MAIL_FROM')||Object.prototype.hasOwnProperty.call(settings.vars||{},'MAIL_FROM');
+          if(!from){console.error('::error::MAIL_FROM is not configured in Worker');process.exit(1)}
+          if(provider==='mailjet'&&!((names.has('MAILJET_API_KEY')&&names.has('MAILJET_SECRET_KEY'))||(names.has('mailjet_api_key')&&names.has('mailjet_secret_key')))){console.error('::error::Mailjet API key pair is missing');process.exit(1)}
+          if(provider==='resend'&&!names.has('RESEND_API_KEY')){console.error('::error::RESEND_API_KEY is missing');process.exit(1)}
+          if(!['mailjet','resend'].includes(provider)){console.error('::error::Unsupported MAIL_PROVIDER: '+provider);process.exit(1)}
+          console.log('Transactional email provider preflight passed:',provider);
+          NODE
       - name: Build and inspect production bundle (no deployment)
         run: |
           npx wrangler deploy --dry-run --outdir .bundle
