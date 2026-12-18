@@ -7,14 +7,14 @@ const sender=raw=>{const s=String(raw||'').trim(),m=s.match(/^(.*?)\s*<([^<>\s]+
 export async function sendCode(env,to,code,lang='ru'){
  if(hooks.mailCapture){await env.DB.prepare('INSERT OR REPLACE INTO rate(k,n,reset) VALUES(?,?,?)').bind('devmail:'+String(to).toLowerCase(),Number(code),Date.now()+600000).run();return{captured:true}}
  if(!env.MAIL_FROM)throw new MailError('mail_not_configured');
- const provider=String(env.MAIL_PROVIDER||'resend').toLowerCase();
+ const provider=String(env.MAIL_PROVIDER||((env.mailjet_api_key&&env.mailjet_secret_key)||(env.MAILJET_API_KEY&&env.MAILJET_SECRET_KEY)?'mailjet':'resend')).toLowerCase();
  let url,headers,payload;
  if(provider==='mailjet'){
-  if(!env.MAILJET_API_KEY||!env.MAILJET_SECRET_KEY)throw new MailError('mail_not_configured');
+  const apiKey=env.mailjet_api_key||env.MAILJET_API_KEY,secretKey=env.mailjet_secret_key||env.MAILJET_SECRET_KEY;\n  if(!apiKey||!secretKey)throw new MailError('mail_not_configured');
   const from=sender(env.MAIL_FROM);
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(from.Email))throw new MailError('mail_not_configured');
   url='https://api.mailjet.com/v3.1/send';
-  headers={'authorization':'Basic '+btoa(String(env.MAILJET_API_KEY)+':'+String(env.MAILJET_SECRET_KEY)),'content-type':'application/json'};
+  headers={'authorization':'Basic '+btoa(String(apiKey)+':'+String(secretKey)),'content-type':'application/json'};
   payload={Messages:[{From:from,To:[{Email:to}],Subject:lang==='ru'?'Код входа Mystery World':'Mystery World sign-in code',TextPart:(TEXT[lang]||TEXT.en)(code)}]};
  }else if(provider==='resend'){
   if(!env.RESEND_API_KEY)throw new MailError('mail_not_configured');
