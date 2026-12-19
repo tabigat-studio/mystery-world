@@ -1282,7 +1282,7 @@ function worldMap(){
 
 
 /* ---------- фото в паспорте и коллекции ---------- */
-function showCountry(i,back){ui(DB[i].country,countryCard(i)+'<button class="primary" data-a="back">Назад</button>',{back})}
+function showCountry(i,back){ui(DB[i].country,countryCard(i)+'<button class="primary" data-a="back">Назад</button>',{back,home:back})}
 function tappable(items,ids,back){items.forEach((el,k)=>{const i=ids[k];if(!i)return;el.setAttribute('role','button');el.tabIndex=0;el.style.cursor='pointer';el.onclick=()=>showCountry(i,back);el.onkeydown=ev=>{if(ev.key==='Enter')el.onclick()}})}
 const oldPassport=passport;
 passport=function(){oldPassport();tappable([...document.querySelectorAll('.stamp')],S.countries.filter(i=>DB[i]),passport);document.querySelector('.stamps').insertAdjacentHTML('beforebegin','<p>📷 Нажмите на штамп, чтобы увидеть фото.</p>')};
