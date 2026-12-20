@@ -3,7 +3,7 @@
 // PUT /api/me/progress {base,data,device} -> {ok,rev}; 409 {error:'conflict',rev,data} при устаревшем base; 409 empty_progress, если новая версия «пустая», а на сервере есть прогресс.
 const MAX=200000;
 // допустимые верхние ключи = игровой прогресс (UI-настройки, токены и пр. на сервер не уходят)
-export const KEYS=['score','correct','streak','bestStreak','sharp','solved','countries','best','journey','wrong','games','coins','landmarks','stamps','unlocked','runs','recent','visited','capLevel','trip','tripsDone','daily','dailyStreak','dailyBest','dailyLast','stats','exp','adv','regions','customs','camp','medals','secret','secretLevel','world','rexp','rcLevel','marathon','quests','errors','campaign','regionx','regionq'];
+export const KEYS=['score','correct','streak','bestStreak','sharp','solved','countries','best','journey','wrong','games','coins','landmarks','stamps','unlocked','runs','recent','visited','capLevel','trip','tripsDone','daily','dailyStreak','dailyBest','dailyLast','stats','exp','adv','regions','customs','camp','medals','secret','secretLevel','world','rexp','rcLevel','marathon','quests','errors','campaign','regionx','regionq','rw'];
 const empty=d=>!d||((+d.score||0)===0&&!(d.countries&&d.countries.length)&&(+d.games||0)===0&&(+d.correct||0)===0&&!(d.landmarks&&d.landmarks.length)&&!Object.keys(d.solved||{}).length);
 function sane(v,depth){if(depth>8)return false;if(v===null||typeof v==='boolean')return true;if(typeof v==='number')return Number.isFinite(v);if(typeof v==='string')return v.length<=2000;
  if(Array.isArray(v))return v.length<=5000&&v.every(x=>sane(x,depth+1));
