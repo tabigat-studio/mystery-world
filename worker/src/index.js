@@ -4,6 +4,7 @@ import {settings,needs2fa,maskEmail,effRole} from './sec.js';
 import {accountRoutes} from './accounts.js';
 import {adminRoutes} from './admin.js';
 import {progressRoutes} from './progress.js';
+import {rewardsRoutes} from './rewards.js';
 export {Room} from './room.js';
 const H={'access-control-allow-origin':'*','access-control-allow-headers':'authorization,content-type,sec-websocket-protocol','access-control-allow-methods':'GET,POST,PUT,PATCH,DELETE,OPTIONS','access-control-max-age':'86400'};
 const J=(d,s=200)=>new Response(JSON.stringify(d),{status:s,headers:{...H,'content-type':'application/json;charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'}});
@@ -156,7 +157,7 @@ pushRoutes(R,{J,E,body,rl,now});
 /** закрывает активные WebSocket пользователя во всех его живых комнатах (сеанс завершён / аккаунт заблокирован). Best-effort: рукопожатие всё равно перепроверяет сеанс. */
 async function kick(env,u){try{const rs=(await env.DB.prepare("SELECT r.code FROM room_players p JOIN rooms r ON r.code=p.code WHERE p.user_id=? AND r.status IN('open','playing') AND r.expires>? LIMIT 20").bind(u.id,now()).all()).results;
  await Promise.all(rs.map(r=>env.ROOM.get(env.ROOM.idFromName(r.code)).fetch('https://room/kick',{headers:{'x-pid':u.pid}}).catch(()=>{})))}catch{}}
-const DEPS={J,E,body,rl,now,clean,AV,pbk,me,pub,ip,kick};accountRoutes(R,DEPS);adminRoutes(R,DEPS);progressRoutes(R,DEPS);
+const DEPS={J,E,body,rl,now,clean,AV,pbk,me,pub,ip,kick};accountRoutes(R,DEPS);adminRoutes(R,DEPS);progressRoutes(R,DEPS);rewardsRoutes(R,DEPS);
 export default{async scheduled(ev,env,ctx){ctx.waitUntil(pushRun(env).catch(e=>console.error('push',e&&e.stack||e)))},
 async fetch(r,env){const url=new URL(r.url);
  if(r.method==='OPTIONS')return new Response(null,{status:204,headers:H});

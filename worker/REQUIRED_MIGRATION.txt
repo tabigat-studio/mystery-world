@@ -1,1 +1,1 @@
-0008_progress_sync.sql
+0009_rewards.sql
