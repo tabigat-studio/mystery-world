@@ -1,1 +1,1 @@
-0009_rewards.sql
+0010_support.sql

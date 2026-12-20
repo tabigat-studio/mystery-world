@@ -6,6 +6,10 @@ const TEXT={ru:c=>'Код входа Mystery World: '+c+'\nДействует 5 
 const sender=raw=>{const s=String(raw||'').trim(),m=s.match(/^(.*?)\s*<([^<>\s]+@[^<>\s]+)>$/);return m?{Name:m[1].replace(/^"|"$/g,''),Email:m[2]}:{Name:'Mystery World',Email:s}};
 export async function sendCode(env,to,code,lang='ru'){
  if(hooks.mailCapture){await env.DB.prepare('INSERT OR REPLACE INTO rate(k,n,reset) VALUES(?,?,?)').bind('devmail:'+String(to).toLowerCase(),Number(code),Date.now()+600000).run();return{captured:true}}
+ return sendMail(env,to,lang==='ru'?'Код входа Mystery World':'Mystery World sign-in code',(TEXT[lang]||TEXT.en)(code))}
+/** общая отправка (поддержка и коды): тот же провайдер, тот же подтверждённый MAIL_FROM; результат проверяется */
+export async function sendMail(env,to,subject,text){
+ if(hooks.mailCapture)return{captured:true};
  if(!env.MAIL_FROM)throw new MailError('mail_not_configured');
  const provider=String(env.MAIL_PROVIDER||((env.mailjet_api_key&&env.mailjet_secret_key)||(env.MAILJET_API_KEY&&env.MAILJET_SECRET_KEY)?'mailjet':'resend')).toLowerCase();
  let url,headers,payload;
@@ -16,14 +20,14 @@ export async function sendCode(env,to,code,lang='ru'){
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(from.Email))throw new MailError('mail_not_configured');
   url='https://api.mailjet.com/v3.1/send';
   headers={'authorization':'Basic '+btoa(String(apiKey)+':'+String(secretKey)),'content-type':'application/json'};
-  payload={Messages:[{From:from,To:[{Email:to}],Subject:lang==='ru'?'Код входа Mystery World':'Mystery World sign-in code',TextPart:(TEXT[lang]||TEXT.en)(code)}]};
+  payload={Messages:[{From:from,To:[{Email:to}],Subject:subject,TextPart:text}]};
  }else if(provider==='resend'){
   if(!env.RESEND_API_KEY)throw new MailError('mail_not_configured');
   const from=String(env.MAIL_FROM),dom=(from.match(/@([^>\s]+)>?\s*$/)||[])[1]||'';
   if(/(^|\.)resend\.dev$/i.test(dom)&&!(env.MAIL_TEST_MODE==='1'&&env.RESEND_ACCOUNT_EMAIL&&String(to).toLowerCase()===String(env.RESEND_ACCOUNT_EMAIL).toLowerCase()))throw new MailError('mail_domain_not_verified');
   url='https://api.resend.com/emails';
   headers={'authorization':'Bearer '+env.RESEND_API_KEY,'content-type':'application/json'};
-  payload={from,to:[to],subject:lang==='ru'?'Код входа Mystery World':'Mystery World sign-in code',text:(TEXT[lang]||TEXT.en)(code)};
+  payload={from,to:[to],subject,text};
  }else throw new MailError('mail_not_configured');
  const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),8000);
  let res;try{res=await fetch(url,{method:'POST',signal:ac.signal,headers,body:JSON.stringify(payload)})}
