@@ -459,8 +459,8 @@ main>header h1::after{content:"Версия 3.1"!important}body[data-lang=de] ma
 body #tabbar button{font-size:max(9.500px,.58rem)}
 #tabbar svg{padding:2px 8px!important}
 /* сегменты вкладки «Мульти» */
-.mpseg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:0 0 12px;padding:4px;border-radius:16px;background:#ffffff14}
-.mpseg button{min-height:44px;padding:6px 2px;font-size:.78rem;border-radius:12px;background:transparent!important;border:0!important;color:inherit;overflow:hidden;text-overflow:ellipsis}
+.mpseg{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:4px;margin:0 0 12px;padding:4px;border-radius:16px;background:#ffffff14}
+.mpseg button{min-height:44px;padding:6px 2px;font-size:.78rem;border-radius:12px;background:transparent!important;border:0!important;color:inherit;overflow:hidden;white-space:normal;overflow-wrap:anywhere;line-height:1.1}
 .mpseg button.on{background:#5cc8ff33!important;font-weight:700;box-shadow:inset 0 0 0 1px #5cc8ff88}
 .mpcmp{width:100%;border-collapse:collapse}.mpcmp td,.mpcmp th{padding:6px 4px;border-bottom:1px solid #ffffff1f;text-align:center}.mpcmp td:first-child{text-align:left}
 .mpkv{list-style:none;padding:0;margin:0}.mpkv li{padding:4px 0}
@@ -553,6 +553,7 @@ html{scroll-padding-top:84px;scroll-padding-bottom:108px}[role=status],.answer,b
 main .stgh[hidden],main .stgb[hidden]{display:none!important}body.tabs .mw3bar{bottom:calc(86px + env(safe-area-inset-bottom))}.mw3bar .mw3x{margin-left:6px;min-width:32px;min-height:32px;padding:0;background:transparent!important;border-color:#5c8cff80!important;line-height:1}.grid button.card.tile:nth-child(4n+1){background:linear-gradient(145deg,#2563eb,#0e7490)}.grid button.card.tile:nth-child(4n+2){background:linear-gradient(145deg,#7c3aed,#4338ca)}.grid button.card.tile:nth-child(4n+3){background:linear-gradient(145deg,#be185d,#7e22ce)}.grid button.card.tile:nth-child(4n+4){background:linear-gradient(145deg,#047857,#115e59)}.grid button.card.tile{color:#fff}.party{pointer-events:none!important}.party~.party{display:none!important}#stgbar{position:relative!important;top:auto!important;background:transparent!important;backdrop-filter:none!important}body[data-theme=light] #stgq{background:#fff!important;color:#0b1736!important;border:1.5px solid #8fb0dd!important}body[data-theme=light] #stgn{color:#0b1736}
 @media(max-width:420px){#tabbar{grid-template-columns:repeat(6,auto)!important;justify-content:space-around;padding-left:2px;padding-right:2px}#tabbar button{padding-left:2px;padding-right:2px}#tabbar button span{overflow:visible;text-overflow:clip}}
 @media(max-width:520px){.anv{gap:10px;padding:12px}.modes .card{padding:12px}}
+body:not([data-theme=light]) *{scrollbar-color:#4b5a8f #0e1530;scrollbar-width:thin}
 </style><style id="mw3css">/* Mystery World 3.0.1 client layer */
 .mw3bar{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;max-width:92vw;padding:10px 16px;border-radius:14px;background:linear-gradient(135deg,#17306f,#0b1736);color:#eaf2ff;border:1px solid #3a63c9;box-shadow:0 6px 24px #0008;font:500 14px/1.35 system-ui,sans-serif}
 .mw3bar button{margin-left:8px;padding:4px 12px;border-radius:10px;border:1px solid #5c8cff;background:#2a56d6;color:#fff;font:inherit}
@@ -1250,7 +1251,7 @@ function passport(){
 function worldMap(){
  const have=new Set(S.countries),cls=i=>!i?'na':have.has(i)?'on':'off',st={zoom:1,draw:false};
  const grat=[-60,-30,0,30,60].map(la=>`<line class="grat${la?'':' eq'}" x1="0" x2="1000" y1="${(90-la)*2.7778}" y2="${(90-la)*2.7778}"/>`).join('')+[-150,-120,-90,-60,-30,0,30,60,90,120,150].map(lo=>`<line class="grat" x1="${(lo+180)*2.7778}" x2="${(lo+180)*2.7778}" y1="0" y2="430"/>`).join('');
- ui('Карта мира',`<p>Исследовано: <b>${S.countries.length}/${TOTAL}</b> · 🟦 открыто · тёмное закрыто</p><div class="grid"><button data-a="zoom" data-v="-1">➖</button><button data-a="zoom" data-v="1">➕</button><button data-a="zreset" aria-label="Сбросить масштаб">⤢</button></div>
+ ui('Карта мира',`<p>Исследовано: <b>${S.countries.filter(i=>DB[i]).length}/${TOTAL}</b> · 🟦 открыто · тёмное закрыто</p><div class="grid"><button data-a="zoom" data-v="-1">➖</button><button data-a="zoom" data-v="1">➕</button><button data-a="zreset" aria-label="Сбросить масштаб">⤢</button></div>
  <div class="mapbox wmap"><svg viewBox="0 0 1000 430" role="img" aria-label="Карта мира"><g>${grat}</g>${MAP.shapes.map(([i,path])=>`<path class="${cls(i)}" data-c="${i}" d="${path}"/>`).join('')}${MAP.dots.map(([i,px,py])=>`<circle class="${cls(i)}" data-c="${i}" cx="${px}" cy="${py}" r="3"/>`).join('')}<g class="labs"></g></svg></div>
  <section class="card" id="info" role="status">Нажмите на страну на карте или выберите из списка.</section>
  <select id="pickc"><option value="">Выбрать страну из списка…</option>${[...IDS].sort((a,b)=>DB[a].country.localeCompare(DB[b].country,'ru')).map(i=>`<option value="${i}">${DB[i].country}</option>`).join('')}</select><p><small>Контуры: Natural Earth. Границы на карте условны и не выражают позицию по спорным территориям. Малые государства отмечены точками.</small></p>`,
@@ -2023,7 +2024,7 @@ j=T.settings=function(){
  const again=()=>{const y=scrollY;j();scrollTo(0,y)};
  main.querySelectorAll('[data-theme-pick]').forEach(b=>b.onclick=()=>{S.theme=b.dataset.themePick;x(S);again()});
  main.querySelectorAll('[data-every]').forEach(b=>b.onclick=()=>{try{localStorage.setItem('mw-music-every',b.dataset.every)}catch{}window.mwMusic?.setEvery(+b.dataset.every);again()});
- main.querySelectorAll('[data-s]').forEach(b=>b.onclick=ev=>{const k=b.dataset.s;if(k==='export'){download('mystery-world-save.json',{format:'mystery-world-save',version:1,state:S});note='Файл с прогрессом передан браузеру для сохранения.';return again()}if(k==='import')return importSave();if(k==='panel'){ev.stopPropagation();return document.querySelector('#mbtn').click()}S[k]=!S[k];x(S);if(k==='vibro'&&S[k])navigator.vibrate?.(40);again()});
+ main.querySelectorAll('[data-s]').forEach(b=>b.onclick=ev=>{const k=b.dataset.s,keep=()=>{const y=scrollY;again();scrollTo(0,y);requestAnimationFrame(()=>scrollTo(0,y))};if(k==='export'){download('mystery-world-save.json',{format:'mystery-world-save',version:1,state:S});note='Файл с прогрессом передан браузеру для сохранения.';return keep()}if(k==='import')return importSave();if(k==='panel'){ev.stopPropagation();return document.querySelector('#mbtn').click()}S[k]=!S[k];x(S);if(k==='vibro'&&S[k])navigator.vibrate?.(40);keep()});
 };
 /* автопереход и вибрация */
 const answered=new WeakSet();
@@ -2570,6 +2571,7 @@ const t3=(k,...a)=>{const e=L3[k];if(!e)return k;let s=e[({ru:0,de:1})[S.lang]??
 const ERRK={server_misconfigured:'e_server_misconfigured',mail_not_configured:'e_mail',mail_domain_not_verified:'e_mail',mail_rate:'e_mail',mail_failed:'e_mail'};
 const e3=e=>{const c=e&&e.error;if(!c)return t3('e_server');const k=ERRK[c]||'e_'+c;return L3[k]?t3(k):t3('e_server')};
 const ST3=['MODERATOR','SENIOR_MODERATOR','ADMIN','OWNER'],RANK3={USER:0,MODERATOR:40,SENIOR_MODERATOR:60,ADMIN:80,OWNER:100};
+const roleL3=r=>({USER:['Игрок','Spieler','Player','Giocatore','Joueur'],MODERATOR:['Модератор','Moderator','Moderator','Moderatore','Modérateur'],SENIOR_MODERATOR:['Старший модератор','Senior-Moderator','Senior moderator','Moderatore senior','Modérateur principal'],ADMIN:['Администратор','Administrator','Administrator','Amministratore','Administrateur'],OWNER:['Владелец','Eigentümer','Owner','Proprietario','Propriétaire']}[r]||[r])[rwLi()]||r;
 const isStaff3=u=>!!(u&&ST3.includes(u.role)),rank3=u=>RANK3[u&&u.role]??0;
 const busy3={};   // защита от повторной отправки: ключ -> true пока запрос выполняется
 async function once3(key,btn,f){if(busy3[key])return;busy3[key]=1;if(btn)btn.disabled=true;try{return await f()}finally{delete busy3[key];if(btn&&btn.isConnected)btn.disabled=false}}
@@ -2594,7 +2596,7 @@ function twofa3(ch,email,lang){let code='';
 /* ---- безопасность аккаунта ---- */
 async function sec3(){mpGuard(async()=>{const[me,ss]=await Promise.all([mpApi('GET','/api/me'),mpApi('GET','/api/sessions').catch(()=>({sessions:null}))]);const u=me.user;S.mp.user=u;x(S);
  const ev=u.email?`${h3(u.email)} (${t3(u.email_verified?'emailVer':'emailUnver')})`:t3('emailNone');
- shell3(t3('sec'),`<section class="card"><h3>${t3('sec')}</h3><p>${t3('role')}: <b data-keep>${h3(u.role)}</b></p><p>${t3('emailL')}: <span data-keep>${ev}</span></p><p>2FA: <b>${u.twofa?'✔':'—'}</b></p></section>
+ shell3(t3('sec'),`<section class="card"><h3>${t3('sec')}</h3><p>${t3('role')}: <b data-keep>${h3(roleL3(u.role))}</b></p><p>${t3('emailL')}: <span data-keep>${ev}</span></p><p>2FA: <b>${u.twofa?'✔':'—'}</b></p></section>
  ${u.role==='OWNER'?'<section class="card"><h3>'+t3('setEmail')+'</h3><p>'+t3('ownerEmailManaged')+'</p></section>':'<section class="card"><h3>'+t3('setEmail')+'</h3><input id="se" type="email" maxlength="254" autocomplete="email" placeholder="'+t3('newEmail')+'"><input id="sep" type="password" maxlength="100" autocomplete="current-password" placeholder="'+t3('curPw')+'"><button data-a="em">'+t3('saveEmail')+'</button></section>'}
  <section class="card"><h3>${t3('chPw')}</h3><input id="spo" type="password" maxlength="100" autocomplete="current-password" placeholder="${t3('curPw')}"><input id="spn" type="password" maxlength="100" autocomplete="new-password" placeholder="${t3('newPw')}"><button data-a="pw">${t3('chPw')}</button><p class="hud">${t3('forgot')}</p></section>
  <section class="card"><h3>${t3('sessions')}</h3>${ss.sessions&&ss.sessions.length?`<ul class="mplist">${ss.sessions.map(s=>`<li><span data-keep>${h3(s.label||'?')}${s.twofa?' 🔐':''}</span> ${s.current?`<small>${t3('cur')}</small>`:`<button data-a="rv" data-v="${+s.id}">${t3('revoke')}</button>`}</li>`).join('')}</ul>`:`<p>${t3('noSess')}</p>`}<button data-a="la">${t3('logoutAll')}</button></section>
@@ -2619,12 +2621,12 @@ async function admUsers3(box,fail){const me=S.mp.user;
  box.querySelector('#af').value=admQ3.f;const list=box.querySelector('#alist');
  const load=async()=>{admQ3.q=box.querySelector('#aq').value.trim();admQ3.f=box.querySelector('#af').value;list.innerHTML=`<p>${t3('load')}</p>`;
   try{const r=await mpApi('GET','/api/admin/users?limit=50'+(admQ3.q?'&q='+encodeURIComponent(admQ3.q):''));let us=r.users;if(admQ3.f==='blocked')us=us.filter(u=>u.status==='blocked');if(admQ3.f==='staff')us=us.filter(u=>u.role!=='USER');
-   list.innerHTML=us.length?`<ul class="mplist adm3">${us.map(u=>`<li><div><b data-keep>${h3(u.name||u.username)}</b> <small data-keep>${h3(u.id)} · ${h3(u.username)}</small><br><small>${h3(u.role)} · ${t3(u.status==='blocked'?'blocked':'active')}${u.email!==undefined?' · '+h3(u.email||'—'):''}</small></div><button data-id="${h3(u.id)}">›</button></li>`).join('')}</ul>`:`<p>${t3('empty')}</p>`;
+   list.innerHTML=us.length?`<ul class="mplist adm3">${us.map(u=>`<li><div><b data-keep>${h3(u.name||u.username)}</b> <small data-keep>${h3(u.id)} · ${h3(u.username)}</small><br><small>${h3(roleL3(u.role))} · ${t3(u.status==='blocked'?'blocked':'active')}${u.email!==undefined?' · '+h3(u.email||'—'):''}</small></div><button data-id="${h3(u.id)}">›</button></li>`).join('')}</ul>`:`<p>${t3('empty')}</p>`;
    list.querySelectorAll('button[data-id]').forEach(b=>b.onclick=()=>admCard3(us.find(u=>u.id===b.dataset.id)))}catch(e){fail(e,load)}};
  box.querySelector('#ago').onclick=load;box.querySelector('#aq').addEventListener('keydown',ev=>{if(ev.key==='Enter')load()});box.querySelector('#af').onchange=load;load()}
 function admCard3(u){const me=S.mp.user,r=rank3(me),tr=RANK3[u.role]??0,self=u.id===me.id;
  const canTouch=!self&&u.role!=='OWNER'&&tr<r,canBlock=canTouch&&(u.role==='USER'||r>=80),roles=['USER','MODERATOR','SENIOR_MODERATOR','ADMIN'].filter(x=>RANK3[x]<r&&x!==u.role);
- shell3(t3('adm'),`<section class="card"><h3 data-keep>${h3(u.name||u.username)}</h3><p data-keep>${h3(u.id)} · ${h3(u.username)}</p><p>${t3('role')}: <b data-keep>${h3(u.role)}</b></p><p>${t3('status')}: ${t3(u.status==='blocked'?'blocked':'active')}</p><p>${t3('created')}: ${fmt3(u.created)}</p><p>${t3('seen')}: ${fmt3(u.last_seen)}</p>${u.email!==undefined?`<p>${t3('emailL')}: <span data-keep>${h3(u.email||'—')}</span></p>`:''}</section>
+ shell3(t3('adm'),`<section class="card"><h3 data-keep>${h3(u.name||u.username)}</h3><p data-keep>${h3(u.id)} · ${h3(u.username)}</p><p>${t3('role')}: <b data-keep>${h3(roleL3(u.role))}</b></p><p>${t3('status')}: ${t3(u.status==='blocked'?'blocked':'active')}</p><p>${t3('created')}: ${fmt3(u.created)}</p><p>${t3('seen')}: ${fmt3(u.last_seen)}</p>${u.email!==undefined?`<p>${t3('emailL')}: <span data-keep>${h3(u.email||'—')}</span></p>`:''}</section>
   ${canBlock?`<section class="card"><input id="rs" maxlength="100" placeholder="${t3('reason')}">${u.status==='blocked'?`<button data-a="ub">${t3('unblock')}</button>`:`<button data-a="bl">${t3('block')}</button>`}</section>`:''}
   ${canTouch&&roles.length&&r>=80?`<section class="card"><h3>${t3('setRole')}</h3><select id="rl" data-nosort>${roles.map(x=>`<option>${x}</option>`).join('')}</select><button data-a="rl">${t3('setRole')}</button></section>`:''}${MSG3}<button class="primary" data-a="back">${t3('back')}</button>`,
  {back:()=>adm3('users'),
