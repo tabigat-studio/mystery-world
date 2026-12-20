@@ -3,6 +3,7 @@
 // GET  /api/rewards/state            -> {day,streak,claimedToday,next:{coins,xp,day}}
 // POST /api/rewards/claim            -> {ok,already?,streak,coins,xp,card}
 // GET  /api/daily-challenge          -> {day,questions:[{id,opts}],done,result?,top}
+// GET  /api/weekly-league            -> {week,top:[{name,pts,days}],me:{rank,pts,days}|null}  (очки = сумма баллов задания дня за неделю UTC, пн–вс)
 // POST /api/daily-challenge/submit {answers:[idx...]} -> {ok,score,total,coins,xp}
 import GEO from './geo.js';
 export const CAL=[[20,10],[25,10],[30,15],[35,15],[40,20],[45,20],[80,50]];
@@ -38,6 +39,12 @@ export function rewardsRoutes(R,D){const{J,E,rl,now}=D;
   const mine=await db.prepare('SELECT score,total FROM daily_results WHERE user_id=? AND day=?').bind(c.u.id,day).first();
   const top=(await db.prepare('SELECT u.display AS name,r.score AS score FROM daily_results r JOIN users u ON u.id=r.user_id WHERE r.day=? ORDER BY r.score DESC,r.created_at ASC LIMIT 10').bind(day).all()).results||[];
   return J({day,kind:'continent',conts:GEO.cont,questions:idx.map(i=>({id:GEO.ids[i]})),done:!!mine,result:mine||null,top})};
+ R['GET /api/weekly-league']=async(c)=>{if(!await rl(c.env,'wl:'+c.u.id,60,600))return E('rate',429);
+  const t=now(),d=new Date(t),dow=(d.getUTCDay()+6)%7,start=utcDay(t-dow*86400000),end=utcDay(Date.parse(start+'T00:00:00Z')+6*86400000),db=c.env.DB;
+  const top=(await db.prepare('SELECT u.display AS name,SUM(r.score) AS pts,COUNT(*) AS days FROM daily_results r JOIN users u ON u.id=r.user_id WHERE r.day>=? AND r.day<=? GROUP BY r.user_id ORDER BY pts DESC,MIN(r.created_at) ASC LIMIT 100').bind(start,end).all()).results||[];
+  const my=await db.prepare('SELECT SUM(score) AS pts,COUNT(*) AS days FROM daily_results WHERE user_id=? AND day>=? AND day<=?').bind(c.u.id,start,end).first();
+  let me=null;if(my&&my.days){const b=await db.prepare('SELECT COUNT(*) AS n FROM (SELECT user_id FROM daily_results WHERE day>=? AND day<=? GROUP BY user_id HAVING SUM(score)>?)').bind(start,end,my.pts).first();me={rank:b.n+1,pts:my.pts,days:my.days}}
+  return J({week:{start,end},top,me})};
  R['POST /api/daily-challenge/submit']=async(c)=>{if(!await rl(c.env,'dcs:'+c.u.id,20,600))return E('rate',429);
   const b=await readBody(c.r);if(!b||!Array.isArray(b.answers)||b.answers.length!==N)return E('bad');
   const a=b.answers.map(x=>Math.floor(+x));if(a.some(x=>!(x>=0&&x<GEO.cont.length)))return E('bad');
