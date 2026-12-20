@@ -1066,8 +1066,8 @@ function ask(type,level=1,forced){
  const q={type,id,hints:[`Часть света: ${p.continent}`],shown:0,removed:[],picked:null,level};
  const set=(text,answer,options,why)=>Object.assign(q,{text,answer,options,why:why||`${p.country}: столица — ${p.capital}. Достопримечательность — ${p.place}.`});
  const byCountry=list=>opts(p.country,list,i=>DB[i].country);
- if(type==='flag'){const bad=LOOK.filter(g=>g.includes(id)).flat();set('Флаг какой это страны?',p.country,byCountry(nb.filter(i=>!bad.includes(i))));q.flag=id;q.hints.push(`Столица: ${p.capital}`)}
- else if(type==='capital'){set(`Какой город — столица государства «${p.country}»?`,p.capital,opts(p.capital,nb.filter(capOk),i=>DB[i].capital));q.hints.push(`Первая буква: ⟦${p.capital}⟧`)}
+ if(type==='flag'){const bad=LOOK.filter(g=>g.includes(id)).flat();set('Флаг какой это страны?',p.country,byCountry(nb.filter(i=>!bad.includes(i))));q.flag=id;q.hints.push(p.landlocked?'У этой страны нет выхода к морю':'Эта страна имеет выход к морю')}
+ else if(type==='capital'){set(`Какой город — столица государства «${p.country}»?`,p.capital,opts(p.capital,nb.filter(capOk),i=>DB[i].capital));{const f=p.capital[0],sh=q.options.filter(o=>o!==p.capital&&o[0]===f).length;q.hints.push(sh?`Первая буква: ⟦${p.capital}⟧`:`В названии ${p.capital.replace(/[^A-Za-zА-Яа-яЁёÀ-ÿ]/g,'').length} букв`)}}
  else if(type==='capitalRev')set(`Столицей какого государства является ${p.capital}?`,p.country,byCountry(nb));
  else if(type==='continent'){set(`На каком континенте или в какой части света находится «${p.country}»?`,p.continent,opts(p.continent,CONTS.map((x,i)=>i),i=>CONTS[i]));q.hints=[`Столица: ${p.capital}`]}
  else if(type==='clue'){set(`В какой стране можно увидеть это? «${p.clue}»`,p.country,byCountry(nb));q.landmark=true}
@@ -1461,8 +1461,8 @@ function regionAsk(type,id){
  const g=RG[id],same=regsOf(g.cc).filter(i=>i!==id),pickN=get=>opts(get(id),same,get),q={type:'region',rid:id,id:g.cc,hints:[],shown:0,removed:[],picked:null,level:2,regionQ:true};
  const set=(text,answer,options)=>Object.assign(q,{text,answer,options,why:`${g.names[0]}: центр — ${g.centers[0]}, площадь около ${areaText(g)}.`});
  if(type==='center'&&!sameName(g))set(`Какой город — административный центр региона «${g.names[0]}»?`,g.centers[0],pickN(i=>RG[i].centers[0]));
- else if(type==='country'){set(`В какой стране находится регион «${g.names[0]}»?`,DB[g.cc].country,opts(DB[g.cc].country,['de','at','au','ch','fr','ca','us'],i=>DB[i].country));q.hints=[`Административный центр: ${g.centers[0]}`]}
- else if(type==='map'){set('Страна выделена на карте. Какой из этих регионов находится в ней?',g.names[0],opts(g.names[0],RIDS.filter(i=>RG[i].cc!==g.cc),i=>RG[i].names[0]));q.map=g.cc;q.hints=[`Административный центр: ${g.centers[0]}`]}
+ else if(type==='country'){set(`В какой стране находится регион «${g.names[0]}»?`,DB[g.cc].country,opts(DB[g.cc].country,['de','at','au','ch','fr','ca','us'],i=>DB[i].country));q.hints=[`Площадь: около ${areaText(g)}`]}
+ else if(type==='map'){set('Страна выделена на карте. Какой из этих регионов находится в ней?',g.names[0],opts(g.names[0],RIDS.filter(i=>RG[i].cc!==g.cc),i=>RG[i].names[0]));q.map=g.cc;q.hints=[`Площадь: около ${areaText(g)}`]}
  else{set(sameName(g)?`Какой регион имеет площадь около ${areaText(g)} и находится в стране «${DB[g.cc].country}»?`:`Административный центр этого региона — ${g.centers[0]}. Что это за регион?`,g.names[0],pickN(i=>RG[i].names[0]));q.hints=[`Страна: ${DB[g.cc].country}`,`Площадь: около ${areaText(g)}`]}
  return q;
 }
@@ -1843,10 +1843,10 @@ function detPlay(){
  ui('Расследование',`<p class="hud">Улика ${Math.min(run.step+1,5)} из 5 · Очки за дело: ${Math.max(10,100-run.penalty)}</p><progress max="5" value="${run.step+1}"></progress>
  ${run.steps.slice(0,run.step+1).map((st,k)=>`<section class="card"><b>🔎 Улика ${k+1}</b><p>${st.text}</p></section>`).join('')}
  ${final?`<section class="card"><b>🔎 Улика 5</b><p>Там можно увидеть: «${p.clue}»</p><p>Столица начинается на «⟦${p.capital}⟧».</p></section><p><b>Назовите загадочную страну</b></p>`:'<p><b>Кто из подозреваемых не подходит под новую улику?</b></p>'}
- ${run.shown?`<p class="hud">💡 Название страны начинается на «⟦${p.country}⟧».</p>`:'<button data-a="hint">💡 Подсказка (−15 очков)</button>'}
+ ${!final?'':run.shown?`<p class="hud">💡 Название страны начинается на «⟦${p.country}⟧».</p>`:'<button data-a="hint">💡 Подсказка (−15 очков)</button>'}
  ${run.suspects.map(i=>`<button class="answer ${run.gone.includes(i)?'gone':''}" data-a="pick" data-v="${i}" ${run.gone.includes(i)||(!final&&run.missed.includes(run.step+':'+i))?'disabled':''}>${flagImg(i)} ${DB[i].country}</button>`).join('')}
  ${final?'':'<button data-a="skip">Не знаю: открыть следующую улику (−20 очков)</button>'}`,
- {hint:()=>{if(run.shown)return;run.shown=true;run.penalty+=15;x(S);detPlay()},
+ {hint:()=>{if(run.shown||run.step<run.steps.length)return;run.shown=true;run.penalty+=15;x(S);detPlay()},
  skip:()=>{if(run.done||run.step>=run.steps.length)return;run.penalty+=20;run.gone.push(run.steps[run.step].out);run.step++;x(S);detPlay()},
  pick:i=>{if(run.done||run.gone.includes(i)||!left.includes(i))return;
   if(!final){const key=run.step+':'+i;if(run.missed.includes(key))return;if(i===run.steps[run.step].out){run.gone.push(i);run.step++;fx(true),toast('✅ Верный вывод: открыта новая улика')}else{run.missed.push(key);run.penalty+=10;fx(false),toast('❌ Этот подозреваемый подходит под улику')}x(S);return detPlay()}
@@ -2493,7 +2493,8 @@ function mpAuth(reg){
  ui('World Arena',RC_MK+`<section class="card"><h3>🌐 Мультиплеер</h3><p>Играйте с друзьями и семьёй онлайн. Вход нужен только для мультиплеера, обычная игра работает без него.</p></section>
  <section class="card"><h3>${reg?'Создать аккаунт':'Вход'}</h3><input id="mpu" maxlength="20" autocomplete="username" autocapitalize="none"><input id="mpp" type="password" maxlength="100" autocomplete="${reg?'new-password':'current-password'}">${reg?'<input id="mpn" maxlength="20"><input id="mpe" type="email" maxlength="254" autocomplete="email">':''}<p class="hud" id="mpmsg" role="status"></p>${reg?'':'<p class="hud" id="mpforgot"></p>'}</section>
  <button class="primary" data-a="go">${reg?'Создать аккаунт':'Войти'}</button><button data-a="sw">${reg?'У меня уже есть аккаунт':'Создать новый аккаунт'}</button><button data-a="back">Назад</button>`,
- {sw:()=>mpAuth(!reg),back:E,go:async()=>{const g=id=>document.querySelector(id)?.value||'',m=document.querySelector('#mpmsg');
+ {sw:()=>mpAuth(!reg),back:()=>{const t=document.querySelector('#tabbar [data-tab=mp]');t?t.click():E()},go:async()=>{const g=id=>document.querySelector(id)?.value||'',m=document.querySelector('#mpmsg');
+  if(!g('#mpu').trim()||!g('#mpp')){m.textContent=rwL('Введите имя пользователя и пароль.','Gib Benutzernamen und Passwort ein.','Enter a username and a password.','Inserisci nome utente e password.','Saisis un nom d\'utilisateur et un mot de passe.');try{document.querySelector(g('#mpu').trim()?'#mpp':'#mpu').focus()}catch{}return}
   await once3('auth-go',document.querySelector('[data-a=go]'),async()=>{m.textContent=t3('wait');
   try{const em=g('#mpe').trim(),r=await mpApi('POST',reg?'/api/register':'/api/login',{username:g('#mpu').trim(),password:g('#mpp'),name:g('#mpn').trim()||undefined,...(reg&&em?{email:em}:{}),...(reg?{}:{lang:S.lang==='ru'?'ru':'en'})});
    if(r.twofa&&r.challenge){document.querySelector('#mpp').value='';return twofa3(r.challenge,r.email)}
@@ -2549,7 +2550,7 @@ const L3={
  sessions:['Активные сеансы','Aktive Sitzungen','Active sessions'],noSess:['Нет данных о сеансах.','Keine Sitzungsdaten.','No session data.'],cur:['это устройство','dieses Gerät','this device'],
  revoke:['Завершить','Beenden','Sign out'],logoutAll:['Выйти на всех устройствах','Auf allen Geräten abmelden','Sign out everywhere'],logoutAllQ:['Завершить все сеансы, включая этот?','Alle Sitzungen beenden, auch diese?','End all sessions, including this one?'],
  delAcc:['Удалить аккаунт навсегда','Konto endgültig löschen','Delete account permanently'],delQ:['Удалить аккаунт навсегда? Это нельзя отменить.','Konto endgültig löschen? Das ist nicht rückgängig zu machen.','Delete the account permanently? This cannot be undone.'],
- forgot:['Восстановление пароля пока недоступно: на сервере нет такого API. Обратитесь к владельцу проекта.','Passwort-Wiederherstellung ist noch nicht verfügbar (keine Server-API). Bitte den Projektinhaber kontaktieren.','Password recovery is not available yet (no server API). Contact the project owner.'],
+ forgot:['Забыли пароль? Напишите администрации: tabigatstudio@gmail.com (укажите имя пользователя).','Passwort vergessen? Schreibe den Admins: tabigatstudio@gmail.com (mit Benutzernamen).','Forgot your password? Write to the admins: tabigatstudio@gmail.com (include your username).'],
  sessEnded:['Сеанс завершён сервером. Войдите снова.','Die Sitzung wurde vom Server beendet. Bitte erneut anmelden.','The server ended your session. Please sign in again.'],
  adm:['Панель управления','Verwaltung','Admin panel'],admUsers:['Пользователи','Nutzer','Users'],admReports:['Жалобы','Meldungen','Reports'],admAudit:['Журнал аудита','Audit-Log','Audit log'],admStats:['Сводка','Übersicht','Summary'],admSet:['Настройки сервера','Servereinstellungen','Server settings'],
  search:['Поиск по имени или ID','Suche nach Name oder ID','Search by name or ID'],find:['Найти','Suchen','Search'],all:['Все','Alle','All'],blockedF:['Заблокированные','Gesperrte','Blocked'],staffF:['Персонал','Team','Staff'],
@@ -3513,12 +3514,12 @@ function hlpGo(a){if(!a)return;const[k,v]=a.split(':');
  else if(k==='n'){E();setTimeout(()=>document.querySelector(`#app [data-new=${v}]`)?.click(),80)}
  else if(k==='s'){document.querySelector('#tabbar [data-tab=settings]')?.click();setTimeout(()=>{const b=document.querySelector(`.stgh[data-k=${v}]`);if(b){if(b.getAttribute('aria-expanded')!=='true')b.click();b.scrollIntoView({block:'start'})}},250)}}
 function hlpScreen(q,sel){const res=sel!=null?[sel]:hlpFind(q);const all=sel==null&&!q;
- const list=(all?HLP.map((_,i)=>i):res).map(i=>`<li><button data-a="hq" data-v="${i}">${mpT(HLP[i][0])}</button></li>`).join('');
+ const list=(all?HLP.map((_,i)=>i):res).map(i=>`<li data-i="${i}"><button data-a="hq" data-v="${i}">${mpT(HLP[i][0])}</button></li>`).join('');
  let ans='';const shown=sel!=null?sel:(q&&res.length&&!HLP_NO.test(q)?res[0]:null);if(shown!=null){const h=HLP[shown];ans=`<section class="card ans"><h3>${mpT(h[0])}</h3><p>${mpT(h[2])}</p>${h[3]?`<button class="primary" data-a="hgo" data-v="${shown}">${mpT('Показать')}</button>`:''}</section>`}
  else if(q&&HLP_NO.test(q))ans=`<section class="card ans"><p>${mpT('Я подсказываю только, где что находится в приложении. Ответы на вопросы игры я не даю.')}</p></section>`;
  else if(q&&!res.length)ans=`<section class="card ans"><p>${mpT('Не нашёл подходящей подсказки. Попробуйте другие слова или выберите тему из списка.')}</p></section>`;
  ui('Помощник',RC_MK+`<div class="hlp"><section class="card"><p>${mpT('Я помогу найти нужный раздел. Ответы на вопросы игры я не подсказываю.')}</p><input type="search" id="hq" value="${mpEsc(q||'')}" placeholder="${mpT('Например: как добавить друга')}" aria-label="${mpT('Поиск по подсказкам')}" data-keep></section>${ans}<ul class="hl" style="padding:0">${list}</ul></div><button data-a="back">${mpT('Назад')}</button>`,{back:()=>E(),hq:i=>hlpScreen('',+i),hgo:i=>hlpGo(HLP[+i][3])});
- const inp=document.getElementById('hq');if(inp){inp.oninput=null;inp.onkeydown=e=>{if(e.key==='Enter')hlpScreen(inp.value)};inp.onsearch=()=>hlpScreen(inp.value)}}
+ const inp=document.getElementById('hq');if(inp){inp.oninput=()=>{const v=inp.value.trim(),r=v?hlpFind(v):null,ul=document.querySelector('.hlp ul.hl');if(!ul)return;let n=0;ul.querySelectorAll('li[data-i]').forEach(li=>{const m=!r||r.includes(+li.dataset.i);li.hidden=!m;if(m)n++});let z=ul.querySelector('#hnone');if(!z){z=document.createElement('li');z.id='hnone';z.setAttribute('role','status');z.textContent=mpT('Не нашёл подходящей подсказки. Попробуйте другие слова или выберите тему из списка.');ul.append(z)}z.hidden=n>0};inp.onkeydown=e=>{if(e.key==='Enter')hlpScreen(inp.value)};inp.onsearch=()=>hlpScreen(inp.value)}}
 {const _E3=E;E=function(){_E3.apply(this,arguments);const s=document.querySelector('#app [data-new=chains]')?.closest('section.sec');if(s&&!s.querySelector('[data-new=helper]')){const b=document.createElement('button');b.dataset.new='helper';b.textContent='💡 Помощник';b.onclick=()=>hlpScreen('');s.querySelector('.tiles').append(b)}}}
 
 /* ===== 3.0: ежедневные push-уведомления (настройки) ===== */
