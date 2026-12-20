@@ -13,7 +13,16 @@ export function adminRoutes(R,D){const{J,E,body,rl,now,clean,ip,kick}=D;
   const rows=q?(await c.env.DB.prepare("SELECT * FROM users WHERE pid=? OR username LIKE ? ESCAPE '\\' OR lower(display) LIKE ? ESCAPE '\\' ORDER BY id DESC LIMIT ?").bind(q.toUpperCase(),esc,esc,lim).all()).results:(await c.env.DB.prepare('SELECT * FROM users ORDER BY id DESC LIMIT ?').bind(lim).all()).results;
   return J({users:(await effRoles(c.env,rows)).map(u=>rowOut(u,c.u.role==='OWNER'))})};
  R['GET /api/admin/reports']=async(c)=>{const g=gate(RANK.MODERATOR)(c);if(g)return g;
-  const rows=(await c.env.DB.prepare('SELECT r.id,r.reason,r.created,a.pid reporter,b.pid target FROM reports r JOIN users a ON a.id=r.reporter JOIN users b ON b.id=r.target ORDER BY r.created DESC LIMIT 50').all()).results;return J({reports:rows})};
+  const st=c.url.searchParams.get('status')==='all'?'all':'open';
+  // одинаковые жалобы (тот же автор, объект и текст) показываются одной строкой со счётчиком
+  const rows=(await c.env.DB.prepare("SELECT g.id,g.reason,g.created,g.n,a.pid reporter,a.display reporter_name,b.pid target,b.display target_name,b.status target_status,COALESCE(s.status,'new') status FROM (SELECT MAX(id) id,reporter,target,reason,MAX(created) created,COUNT(*) n FROM reports GROUP BY reporter,target,reason) g JOIN users a ON a.id=g.reporter JOIN users b ON b.id=g.target LEFT JOIN report_status s ON s.report_id=g.id ORDER BY g.created DESC LIMIT 100").all()).results;
+  return J({reports:st==='all'?rows:rows.filter(x=>x.status==='new'),new_count:rows.filter(x=>x.status==='new').length})};
+ R['POST /api/admin/report']=async(c)=>{const b=await body(c.r);if(!b)return E('bad');const g=gate(RANK.MODERATOR)(c);if(g)return g;
+  if(!await rl(c.env,'adm:'+c.u.id,60,600))return E('rate',429);const id=Math.floor(+b.id)||0,st=b.status;if(!id||!['done','dismissed'].includes(st))return E('bad');
+  const r=await c.env.DB.prepare('SELECT reporter,target,reason FROM reports WHERE id=?').bind(id).first();if(!r)return E('not_found',404);
+  // статус получают все одинаковые жалобы
+  await c.env.DB.prepare("INSERT INTO report_status(report_id,status,by_pid,at) SELECT id,?,?,? FROM reports WHERE reporter=? AND target=? AND reason=? ON CONFLICT(report_id) DO UPDATE SET status=excluded.status,by_pid=excluded.by_pid,at=excluded.at").bind(st,c.u.pid,Date.now(),r.reporter,r.target,r.reason).run();
+  return J({ok:1})};
  R['GET /api/admin/stats']=async(c)=>{const g=gate(RANK.ADMIN)(c);if(g)return g;
   const n=async q=>(await c.env.DB.prepare(q).first()).n,by=(await c.env.DB.prepare('SELECT role,COUNT(*) n FROM users GROUP BY role').all()).results;
   return J({users:await n('SELECT COUNT(*) n FROM users'),blocked:await n("SELECT COUNT(*) n FROM users WHERE status='blocked'"),roles:Object.fromEntries(by.map(x=>[x.role,x.n]))})};
