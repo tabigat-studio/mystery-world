@@ -726,9 +726,9 @@ let customAudio=null;
 function play(resume){
  stop();
  if(TR[st.track]?.[1]==='audio'){
-  if(!customAudio){customAudio=new Audio(TR[st.track][2]);customAudio.preload='auto';customAudio.addEventListener('ended',()=>{if(st.on&&st.auto)select(st.track+1);else{st.on=false;keep();draw();changed()}})}
-  customAudio.src=TR[st.track][2];customAudio.volume=st.vol/100;if(!resume)customAudio.currentTime=0;
-  customAudio.play().then(()=>{timer=setInterval(()=>{},1000)}).catch(()=>{st.on=false;keep();draw();changed()});return;
+  if(!customAudio){customAudio=new Audio();customAudio.preload='auto';customAudio.addEventListener('ended',()=>{if(st.on&&st.auto)select(st.track+1);else{st.on=false;keep();draw();changed()}});customAudio.addEventListener('error',()=>{st.on=false;keep();draw();changed();console.error('Mystery World music load error:',customAudio.error,customAudio.src)})}
+  customAudio.pause();customAudio.src=new URL(TR[st.track][2],document.baseURI).href;customAudio.load();customAudio.volume=st.vol/100;if(!resume)customAudio.currentTime=0;
+  customAudio.play().then(()=>{timer=setInterval(()=>{},1000)}).catch(err=>{st.on=false;keep();draw();changed();console.error('Mystery World music playback error:',err,customAudio.src)});return;
  }
  if(!ctx){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ctx=new A();gain=ctx.createGain();an=ctx.createAnalyser();gain.connect(an);an.connect(ctx.destination)}
  ctx.resume();gain=ctx.createGain();gain.gain.value=st.vol/100;gain.connect(an);if(!resume)step=0;next=ctx.currentTime+.05;since=ctx.currentTime;tick();timer=setInterval(tick,60)}
