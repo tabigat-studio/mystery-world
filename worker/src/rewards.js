@@ -8,6 +8,9 @@
 import GEO from './geo.js';
 export const CAL=[[20,10],[25,10],[30,15],[35,15],[40,20],[45,20],[80,50]];
 const N=5;
+// дивизионы недельной лиги по сумме очков за неделю (максимум 35): 0 Bronze,1 Silver,2 Gold,3 Platinum,4 Diamond,5 Legend
+export const DIVS=[0,8,15,22,28,33];
+export const divOf=p=>{let d=0;DIVS.forEach((m,i)=>{if(p>=m)d=i});return d};
 export const utcDay=(t)=>new Date(t).toISOString().slice(0,10);
 const prevDay=d=>utcDay(Date.parse(d+'T00:00:00Z')-86400000);
 function h32(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
@@ -44,7 +47,10 @@ export function rewardsRoutes(R,D){const{J,E,rl,now}=D;
   const top=(await db.prepare('SELECT u.display AS name,SUM(r.score) AS pts,COUNT(*) AS days FROM daily_results r JOIN users u ON u.id=r.user_id WHERE r.day>=? AND r.day<=? GROUP BY r.user_id ORDER BY pts DESC,MIN(r.created_at) ASC LIMIT 100').bind(start,end).all()).results||[];
   const my=await db.prepare('SELECT SUM(score) AS pts,COUNT(*) AS days FROM daily_results WHERE user_id=? AND day>=? AND day<=?').bind(c.u.id,start,end).first();
   let me=null;if(my&&my.days){const b=await db.prepare('SELECT COUNT(*) AS n FROM (SELECT user_id FROM daily_results WHERE day>=? AND day<=? GROUP BY user_id HAVING SUM(score)>?)').bind(start,end,my.pts).first();me={rank:b.n+1,pts:my.pts,days:my.days}}
-  return J({week:{start,end},top,me})};
+  const ps=utcDay(Date.parse(start+'T00:00:00Z')-7*86400000),pe=utcDay(Date.parse(start+'T00:00:00Z')-86400000);
+  const prev=(await db.prepare('SELECT u.display AS name,SUM(r.score) AS pts FROM daily_results r JOIN users u ON u.id=r.user_id WHERE r.day>=? AND r.day<=? GROUP BY r.user_id ORDER BY pts DESC,MIN(r.created_at) ASC LIMIT 3').bind(ps,pe).all()).results||[];
+  const dv=o=>({...o,div:divOf(o.pts)});
+  return J({week:{start,end},top:top.map(dv),me:me&&dv(me),prev:{start:ps,end:pe,top:prev.map(dv)},divs:DIVS.length})};
  R['POST /api/daily-challenge/submit']=async(c)=>{if(!await rl(c.env,'dcs:'+c.u.id,20,600))return E('rate',429);
   const b=await readBody(c.r);if(!b||!Array.isArray(b.answers)||b.answers.length!==N)return E('bad');
   const a=b.answers.map(x=>Math.floor(+x));if(a.some(x=>!(x>=0&&x<GEO.cont.length)))return E('bad');
