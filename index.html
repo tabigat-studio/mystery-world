@@ -1481,7 +1481,7 @@ award=(mode,ok,pts,id,isPlace,type)=>{award4(mode,ok,pts,id,isPlace,type);
 function rexpLobby(){
  const e=S.rexp,live=e&&e.step<e.route.length;
  ui('Региональная экспедиция',`<section class="card"><p>Выберите страну и пройдите все её регионы. Верный ответ открывает регион: +30 очков и +5 монет при первом открытии. При ошибке попробуйте новое задание.</p></section>
- ${live?`<button class="primary" data-a="cont">Продолжить: ${DB[e.cc].country} · ${e.step}/${e.route.length}</button>`:''}${RC.map(cc=>`<button data-a="start" data-v="${cc}">${flagImg(cc)} ${DB[cc].country} · ${regsOf(cc).filter(i=>S.regions.opened.includes(i)).length}/${regsOf(cc).length}</button>`).join('')}`,
+ ${live?`<button class="primary" data-a="cont">Продолжить: ${DB[e.cc].country} · регион ${e.step+1}/${e.route.length}</button>`:''}${RC.map(cc=>`<button data-a="start" data-v="${cc}">${flagImg(cc)} ${DB[cc].country} · ${regsOf(cc).filter(i=>S.regions.opened.includes(i)).length}/${regsOf(cc).length}</button>`).join('')}`,
  {cont:rexpPlay,start:cc=>{const go=()=>{S.rexp={cc,route:c(regsOf(cc)),step:0,right:0,wrong:0,score:0,coins:0,q:null,done:false};x(S);rexpPlay()};live?confirmUI('Начать новый маршрут? Незавершённый будет заменён. Открытые регионы сохранятся.',go,rexpLobby):go()}});
 }
 function rexpPlay(){
@@ -1519,7 +1519,7 @@ function worldQuestion(w1){
 function worldLobby(){
  const t=S.world,live=t&&t.step<10;
  ui('Кругосветка',`<section class="card"><p>10 стран, по одному заданию в каждой. Флаги, столицы, достопримечательности и регионы (там, где есть данные). За верный ответ: 50 очков. После ошибки будет новое задание. В конце — медаль.</p><p>Завершено путешествий: ${S.stats.world?.games||0}</p></section>
- ${live?`<button class="primary" data-a="cont">Продолжить кругосветку · ${t.step}/10</button>`:''}<label>Стартовая страна<select id="wstart">${allSorted().map(i=>`<option value="${i}" ${i==='de'?'selected':''}>${DB[i].country}</option>`).join('')}</select></label><button data-a="start">Построить маршрут</button>`,
+ ${live?`<button class="primary" data-a="cont">Продолжить кругосветку · шаг ${t.step+1}/10</button>`:''}<label>Стартовая страна<select id="wstart">${allSorted().map(i=>`<option value="${i}" ${i==='de'?'selected':''}>${DB[i].country}</option>`).join('')}</select></label><button data-a="start">Построить маршрут</button>`,
  {cont:worldPlay,start:()=>{const from=document.querySelector('#wstart')?.value;if(!from)return;const go=()=>{S.world={route:worldRoute(from),step:0,right:0,wrong:0,score:0,q:null,done:false};x(S);worldPlay()};live?confirmUI('Начать новый маршрут? Незавершённый будет заменён.',go,worldLobby):go()}});
 }
 function worldPlay(){
