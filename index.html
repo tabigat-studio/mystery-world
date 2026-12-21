@@ -1953,7 +1953,7 @@ function builder(){
  <button class="primary" data-a="done">💾 Сохранить испытание</button><button data-a="back">Назад</button>`,
  {type:k=>{keep();draft.types=draft.types.includes(k)?draft.types.filter(v=>v!==k):[...draft.types,k];redraw()},
  set:v=>{keep();const[key,n]=v.split(':');draft[key]=+n;redraw()},toggle:k=>{keep();draft[k]=!draft[k];redraw()},drop:i=>{keep();draft.countries=draft.countries.filter(v=>v!==i);redraw()},back:customLobby,
- done:()=>{keep();const ch=checkChallenge(draft);if(!ch){note=!clean(draft.name)?'Введите название.':!draft.types.length?'Выберите хотя бы один вид вопросов.':'Для выбранных стран нет таких вопросов.';return redraw()}if(draft.at<0)S.customs.push(ch);else{const old=S.customs[draft.at];if(old.best&&sameChallenge(old,{...ch,name:old.name}))ch.best=old.best;S.customs[draft.at]=ch}x(S);note='✅ Испытание сохранено.';customLobby()}});
+ done:()=>{keep();const ch=checkChallenge(draft);if(!ch){note=!clean(draft.name)?'Введите название.':!draft.types.length?'Выберите хотя бы один вид вопросов.':'Для выбранных стран нет таких вопросов.';redraw();return document.querySelector('[role=status]')?.scrollIntoView({block:'center'})}if(draft.at<0)S.customs.push(ch);else{const old=S.customs[draft.at];if(old.best&&sameChallenge(old,{...ch,name:old.name}))ch.best=old.best;S.customs[draft.at]=ch}x(S);note='✅ Испытание сохранено.';customLobby()}});
  document.querySelector('#creg').onchange=e=>{keep();draft.region=e.target.value;draft.countries=[];redraw()};
  document.querySelector('#cadd').onchange=e=>{keep();if(e.target.value&&!draft.countries.includes(e.target.value))draft.countries.push(e.target.value);redraw()};
 }
@@ -1965,7 +1965,7 @@ function customStart(k){
 let cTimer=0;
 function customPlay(){
  clearInterval(cTimer);const run=S.adv.crun,ch=run.ch;
- if(run.done)return ui('Результат испытания',resultCard('🛠',`${run.right} из ${run.i+1}`,`<p>Очки: ${run.score} · Ошибки: ${run.wrong}</p>${ch.lives&&!run.lives?'<p>Жизни закончились.</p>':''}`,'К моим испытаниям'),{fresh:customLobby});
+ if(run.done)return ui('Результат испытания',resultCard('🛠',`${run.right} из ${run.i+1}`,`<p>Очки: ${run.score} · Ошибки: ${run.wrong}</p>${ch.lives&&!run.lives?'<p>Жизни закончились.</p>':''}<button class="primary" data-a="again">🔁 Ещё раз</button>`,'К моим испытаниям'),{fresh:customLobby,again:()=>{const k=S.customs.findIndex(o=>sameChallenge(o,ch));k<0?customLobby():customStart(k)}});
  const q=run.items[run.i],done=q.picked!==null,last=run.i===run.items.length-1||(ch.lives&&!run.lives);
  if(!done&&ch.time&&!run.deadline){run.deadline=Date.now()+ch.time*1000;x(S)}
  const answer=v=>{if(q.picked!==null||run.done)return;clearInterval(cTimer);const late=ch.time&&Date.now()>=run.deadline;q.picked=late||v<0?-1:v;const ok=q.options[q.picked]===q.answer;q.gain=ok?(q.shown?5:10):0;
