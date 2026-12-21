@@ -1347,7 +1347,7 @@ function quests(){
 function toast(text){const el=document.createElement('div');el.className='toast';el.setAttribute('role','status');el.textContent=text;el.setAttribute('role','alert');document.body.append(el);setTimeout(()=>el.remove(),3200)}
 function progress(id){
  const Q=quests(),task=Q.list.find(q=>q.id===id);if(!task||task.done)return;
- if(++task.n>=QUESTS[id][0]){task.done=true;Q.total++;S.coins+=25;toast(tr('✅ Задание дня выполнено: +25 монет, +50 XP','✅ Tagesaufgabe erledigt: +25 Münzen, +50 XP','✅ Daily task done: +25 coins, +50 XP'));
+ if(++task.n>=QUESTS[id][0]){task.done=true;Q.total++;S.coins+=25;toast(tr('✅ Задание дня «'+QUESTS[id][1]+'» выполнено: +25 монет, +50 XP (один раз)','✅ Tagesaufgabe «'+QUESTS[id][2]+'» erledigt: +25 Münzen, +50 XP (einmalig)','✅ Daily task «'+QUESTS[id][3]+'» done: +25 coins, +50 XP (one time)'));
   if(Q.list.every(q=>q.done)&&Q.last!==Q.date){Q.streak=Q.last&&dayNo(Q.date)-dayNo(Q.last)===1?Q.streak+1:1;Q.last=Q.date;Q.best=Math.max(Q.best,Q.streak)}}
 }
 function onCorrect(type,isPlace){progress('any');if(type==='flag')progress('flag');if(type==='capital')progress('capital');if(isPlace)progress('place')}
@@ -2279,7 +2279,7 @@ function rcCustom(){
 }
 /* --- игра --- */
 let rcTick=null;
-function rcRender(run){const b=document.querySelector('.rcmap');if(b){run.sl=b.scrollLeft;run.st=b.scrollTop}x(S);rcPlay()}
+function rcRender(run){const b=document.querySelector('.rcmap'),y=scrollY;if(b&&run.sl!==null){run.sl=b.scrollLeft;run.st=b.scrollTop}x(S);rcPlay();scrollTo(0,y);if(run.msg){const m=document.querySelector('main [role=alert],main [role=status]');m&&m.scrollIntoView({block:'nearest'})}}
 function rcPlay(){
  const run=S.adv.route;if(!run)return rcLobby();
  if(run.done)return rcResult(run);
@@ -2293,13 +2293,13 @@ function rcPlay(){
  <p class="hud"><span>Стран в маршруте: ${run.path.length}</span>${run.left?` · ⏱ <span id="rctime">${rcFmt(run.left)}</span>`:''}</p>
  ${rcSvg(cls,run.zoom)}<div class="grid"><button data-a="zoom" data-v="-1" aria-label="−">➖</button><button data-a="zoom" data-v="1" aria-label="+">➕</button><button data-a="zreset" aria-label="Сбросить масштаб">⤢</button><button data-a="dmode">✏️ Рисовать: ${run.draw===false?'выкл':'вкл'}</button></div>
  <ol class="chain">${run.path.map((i,k)=>`<li>${flagImg(i)} ${rcName(i)}${k&&rcSea(run.path[k-1],i)?' 🚢':''}${k===0?' <small>Старт</small>':i===run.end?' <small>Финиш</small>':''}</li>`).join('')}</ol>
- ${run.msg?`<p class="${run.msg.startsWith('⚠️')?'mw-empty':'hud'}" role="${run.msg.startsWith('⚠️')?'alert':'status'}">${run.msg}</p>`:''}
  ${chips?`<section class="card"><h3>Соседи последней страны</h3></section><div class="rcchips">${nb.length?nb.map(i=>`<button data-a="pick" data-v="${i}">${flagImg(i)} ${rcName(i)}</button>`).join(''):'<p>Продолжить отсюда нельзя. Отмените последний шаг.</p>'}</div>`:''}
  <select id="rcsel" aria-label="Выбрать страну">${rcCtry()}</select><button data-a="add">Добавить страну</button>
  <div class="grid"><button data-a="undo">↩️ Отменить</button>${hints?'<button data-a="hint">💡 Подсказка</button>':''}<button data-a="restart">🔄 Заново</button></div>
+ ${run.msg?`<p class="${run.msg.startsWith('⚠️')?'mw-empty':'hud'}" role="${run.msg.startsWith('⚠️')?'alert':'status'}">${run.msg}</p>`:''}
  <button class="primary" data-a="confirm">Подтвердить маршрут</button>`,
  {home:E,pick:i=>rcPick(run,i),add:()=>{const v=document.querySelector('#rcsel').value;if(v)rcPick(run,v);else mwEmptyMsg('#rcsel','⚠️ Сначала выберите страну из списка.')},
-  zoom:v=>{run.zoom=Math.max(1,Math.min(6,(run.zoom||2)+(v>0?1:-1)));run.sl=run.st=null;rcRender(run)},zreset:()=>{run.zoom=1;run.sl=run.st=null;rcRender(run)},dmode:()=>{run.draw=run.draw===false;rcRender(run)},
+  zoom:v=>{const bx=document.querySelector('.rcmap'),fx=bx?(bx.scrollLeft+bx.clientWidth/2)/bx.scrollWidth:.5,fy=bx?(bx.scrollTop+bx.clientHeight/2)/bx.scrollHeight:.5;run.zoom=Math.max(1,Math.min(6,(run.zoom||2)+(v>0?1:-1)));run.sl=run.st=null;rcRender(run);const b2=document.querySelector('.rcmap');if(b2){b2.scrollLeft=fx*b2.scrollWidth-b2.clientWidth/2;b2.scrollTop=fy*b2.scrollHeight-b2.clientHeight/2;run.sl=b2.scrollLeft;run.st=b2.scrollTop}},zreset:()=>{run.zoom=1;run.sl=run.st=null;rcRender(run)},dmode:()=>{run.draw=run.draw===false;rcRender(run)},
   undo:()=>{if(run.path.length>1){run.path.pop();run.msg=''}rcRender(run)},
   restart:()=>{run.path=[run.start];run.msg='';rcRender(run)},
   hint:()=>{if(run.type==='short'){const qi=run.q?run.q.path.indexOf(last):-1,p=qi>=0?run.q.path.slice(qi):rcPath(last,run.end,run.region,run.q?.k==='avoid'?run.q.c:undefined);if(p&&p.length>1)run.msg=`💡 Попробуйте страну «${DB[p[1]].country}».`}else{const f=v=>rcNb(v,run.region).filter(w=>!run.path.includes(w)).length,c=nb.sort((a,b)=>f(a)-f(b))[0];run.msg=c?`💡 Попробуйте страну «${DB[c].country}».`:'Продолжить отсюда нельзя. Отмените последний шаг.'}run.hints++;run.showN=true;rcRender(run)},
@@ -2326,7 +2326,7 @@ function rcPlayDraw(run){
  ${cr.length?`<p class="rcsteps">${cr.map(i=>`<span>${rcName(i)}</span> `).join('')}</p>`:''}
  ${run.msg?`<p class="${run.msg.startsWith('⚠️')?'mw-empty':'hud'}" role="${run.msg.startsWith('⚠️')?'alert':'status'}">${run.msg}</p>`:''}
  <div class="grid"><button data-a="undo">↩️ Отменить</button><button data-a="restart">🔄 Заново</button></div>`,
- {home:E,zoom:v=>{run.zoom=Math.max(1,Math.min(6,(run.zoom||2)+(v>0?1:-1)));run.sl=run.st=null;rcRender(run)},zreset:()=>{run.zoom=1;run.sl=run.st=null;rcRender(run)},dmode:()=>{run.draw=run.draw===false;rcRender(run)},
+ {home:E,zoom:v=>{const bx=document.querySelector('.rcmap'),fx=bx?(bx.scrollLeft+bx.clientWidth/2)/bx.scrollWidth:.5,fy=bx?(bx.scrollTop+bx.clientHeight/2)/bx.scrollHeight:.5;run.zoom=Math.max(1,Math.min(6,(run.zoom||2)+(v>0?1:-1)));run.sl=run.st=null;rcRender(run);const b2=document.querySelector('.rcmap');if(b2){b2.scrollLeft=fx*b2.scrollWidth-b2.clientWidth/2;b2.scrollTop=fy*b2.scrollHeight-b2.clientHeight/2;run.sl=b2.scrollLeft;run.st=b2.scrollTop}},zreset:()=>{run.zoom=1;run.sl=run.st=null;rcRender(run)},dmode:()=>{run.draw=run.draw===false;rcRender(run)},
   undo:()=>{run.line=null;run.msg='';rcRender(run)},restart:()=>{run.line=null;run.msg='';rcRender(run)},
   confirm:()=>{if(!ln){run.msg='Сначала проведите линию.';return rcRender(run)}if(ln.water){run.msg='Линия проходит через воду. Проведите другую линию.';return rcRender(run)}rcFinish(run)}});
  const box=document.querySelector('.rcmap'),svg=box.querySelector('svg');
@@ -2358,7 +2358,7 @@ function rcPlayLine(run){
  <div class="grid"><button data-a="undo">↩️ Отменить</button>${hints?'<button data-a="hint">💡 Подсказка</button>':''}<button data-a="restart">🔄 Заново</button></div>
  <button class="primary" data-a="confirm">Подтвердить ответ</button>`,
  {home:E,add:()=>{const v=document.querySelector('#rcsel').value;if(v)rcPickLine(run,v);else mwEmptyMsg('#rcsel','⚠️ Сначала выберите страну из списка.')},
-  zoom:v=>{run.zoom=Math.max(1,Math.min(6,(run.zoom||2)+(v>0?1:-1)));run.sl=run.st=null;rcRender(run)},zreset:()=>{run.zoom=1;run.sl=run.st=null;rcRender(run)},dmode:()=>{run.draw=run.draw===false;rcRender(run)},
+  zoom:v=>{const bx=document.querySelector('.rcmap'),fx=bx?(bx.scrollLeft+bx.clientWidth/2)/bx.scrollWidth:.5,fy=bx?(bx.scrollTop+bx.clientHeight/2)/bx.scrollHeight:.5;run.zoom=Math.max(1,Math.min(6,(run.zoom||2)+(v>0?1:-1)));run.sl=run.st=null;rcRender(run);const b2=document.querySelector('.rcmap');if(b2){b2.scrollLeft=fx*b2.scrollWidth-b2.clientWidth/2;b2.scrollTop=fy*b2.scrollHeight-b2.clientHeight/2;run.sl=b2.scrollLeft;run.st=b2.scrollTop}},zreset:()=>{run.zoom=1;run.sl=run.st=null;rcRender(run)},dmode:()=>{run.draw=run.draw===false;rcRender(run)},
   undo:()=>{sel.pop();run.msg='';rcRender(run)},restart:()=>{run.sel=[];run.msg='';rcRender(run)},
   hint:()=>{const m=run.cross.filter(i=>!sel.includes(i));run.hints++;run.msg=m.length?`💡 Линия проходит через страну «${DB[m[0]].country}».`:'Вы уже нашли все страны. Подтвердите ответ.';rcRender(run)},
   confirm:()=>{if(!sel.length){run.msg='Отметьте хотя бы одну страну.';return rcRender(run)}rcFinish(run)}});
