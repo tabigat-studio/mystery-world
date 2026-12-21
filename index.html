@@ -1116,7 +1116,7 @@ function newRound(mode){
 }
 function round(mode){
  const run=S.runs[mode];if(run.done)return summary(mode);
- const q=run.items[run.i],done=q.picked!==null,pts=()=>(mode==='capitals'?10*run.level:mode==='hunt'?30:20)-(q.shown?10*Math.min(q.shown,1):0)||5;
+ const q=run.items[run.i],done=q.picked!==null,pts=()=>(mode==='capitals'?10*run.level:Math.round((mode==='hunt'?30:20)*(.5+.25*(run.level||2))))-(q.shown?10*Math.min(q.shown,1):0)||5;
  ui(`${MODES[mode][1]} · ${run.i+1}/10`,`<p>Очки: ${run.score} · Ошибки: ${run.wrong}</p>${qView(q)}
  ${!done&&q.shown<q.hints.length?`<button data-a="hint">💡 Подсказка (−10 очков)</button>`:''}${done?`<button class="primary" data-a="next">${run.i===9?'Результат':'Дальше →'}</button>`:''}`,
  {hint:()=>{q.shown++;x(S);round(mode)},
@@ -1813,7 +1813,7 @@ const roundArea=a=>{const k=10**Math.max(0,Math.floor(Math.log10(a))-1);return M
 const CLUES={
  cont:{ok:(i,t)=>DB[i].continent===DB[t].continent,text:t=>`Часть света: ${DB[t].continent}`},
  zone:{ok:(i,t)=>tropic(i)===tropic(t),text:t=>tropic(t)?'Климатический след: центр страны лежит между тропиками.':'Климатический след: центр страны лежит за пределами тропиков.'},
- area:{ok:(i,t)=>DB[i].area<DB[t].area*2.5&&DB[i].area>DB[t].area/2.5,text:t=>`Площадь страны — около ${roundArea(DB[t].area).toLocaleString('ru-RU')} км².`},
+ area:{ok:(i,t)=>DB[i].area<DB[t].area*2.5&&DB[i].area>DB[t].area/2.5,text:t=>`Площадь страны — от ${roundArea(DB[t].area/2.5).toLocaleString('ru-RU')} до ${roundArea(DB[t].area*2.5).toLocaleString('ru-RU')} км².`},
  sea:{ok:(i,t)=>DB[i].landlocked===DB[t].landlocked,text:t=>DB[t].landlocked?'У страны нет выхода к океану.':'У страны есть выход к морю или океану.'},
  neighbor:{ok:(i,t,n)=>n?DB[i].borders.includes(n):!DB[i].borders.length,text:(t,n)=>n?`Среди соседей по суше есть страна «${DB[n].country}».`:'У страны нет сухопутных границ.'}};
 function makeCase(){
