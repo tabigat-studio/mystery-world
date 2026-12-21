@@ -707,14 +707,13 @@ const TR=[
 ['🌅 Закат в пустыне',78,'sine',55,[[0,3,7],[5,8,12],[3,7,10],[7,10,14]],[2,-1,1,0,-1,3,-1,2]],
 ['🚲 Лёгкая прогулка',118,'triangle',60,[[0,4,7],[5,9,12],[0,4,7],[7,11,14]],[0,1,2,0,3,2,1,-1]],
 ['🏔 Эхо вершин',70,'sine',52,[[0,7,12],[2,9,14],[5,12,16],[0,7,12]],[0,-1,-1,2,-1,1,-1,3]],
-['🎮 Пиксельный квест',138,'square',55,[[0,4,7],[3,7,10],[5,9,12],[7,11,14]],[0,2,0,3,2,0,3,1]],
-['🎧 Horizons Unseen','audio','music/Horizons-Unseen%20(1).mp3']];
+['🎮 Пиксельный квест',138,'square',55,[[0,4,7],[3,7,10],[5,9,12],[7,11,14]],[0,2,0,3,2,0,3,1]]];
 const load=()=>{try{return JSON.parse(localStorage.getItem('mw-music'))||{}}catch{return{}}};
 const st={on:false,track:0,vol:50,auto:true,...load()},keep=()=>{try{localStorage.setItem('mw-music',JSON.stringify(st))}catch{}};
 let ctx,gain,an,timer,step=0,next=0,since=0,every=60;try{every=+localStorage.getItem('mw-music-every')||60}catch{}
 function note(midi,t,len,type,v){const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=440*2**((midi-69)/12);
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(gain);o.start(t);o.stop(t+len+.02)}
-function tick(){if(st.auto&&ctx.currentTime-since>=every){select(st.track+1);return}const[,bpm,type,root,chords,pat,tune]=TR[st.track],d=30/bpm;
+function tick(){if(st.auto&&ctx.currentTime-since>=every){st.track=(st.track+1)%TR.length;step=0;since=ctx.currentTime;keep();draw();changed()}const[,bpm,type,root,chords,pat,tune]=TR[st.track],d=30/bpm;
  if(next<ctx.currentTime)next=ctx.currentTime+.05;
  while(next<ctx.currentTime+.25){
   if(tune){const k=step%32,ch=chords[k>>3];if(k%8===0)ch.forEach(m=>note(m,next,3.4,'sine',.09));if(k%2===0)note(ch[1+(k/2)%3]+12,next,.7,'triangle',.05);if(tune[k])note(tune[k],next,1,'sine',.11);step++;next+=d;continue}const ch=chords[(step>>3)%chords.length],i=step%8,k=pat[(i+((step>>5)%2)*3)%8],soft=type==='square'||type==='sawtooth'?.35:1;
@@ -722,17 +721,10 @@ function tick(){if(st.auto&&ctx.currentTime-since>=every){select(st.track+1);ret
   if(i===0)ch.forEach(x=>note(root+x,next,d*8,'sine',.06));
   if(i%4===0)note(root-12+ch[0],next,d*3,'triangle',.18);
   step++;next+=d}}
-let customAudio=null;
 function play(resume){
- stop();
- if(TR[st.track]?.[1]==='audio'){
-  if(!customAudio){customAudio=new Audio(TR[st.track][2]);customAudio.preload='auto';customAudio.addEventListener('ended',()=>{if(st.on&&st.auto)select(st.track+1);else{st.on=false;keep();draw();changed()}})}
-  customAudio.src=TR[st.track][2];customAudio.volume=st.vol/100;if(!resume)customAudio.currentTime=0;
-  customAudio.play().then(()=>{timer=setInterval(()=>{},1000)}).catch(()=>{st.on=false;keep();draw();changed()});return;
- }
  if(!ctx){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ctx=new A();gain=ctx.createGain();an=ctx.createAnalyser();gain.connect(an);an.connect(ctx.destination)}
- ctx.resume();gain=ctx.createGain();gain.gain.value=st.vol/100;gain.connect(an);if(!resume)step=0;next=ctx.currentTime+.05;since=ctx.currentTime;tick();timer=setInterval(tick,60)}
-function stop(){clearInterval(timer);timer=0;if(customAudio)customAudio.pause();gain?.disconnect()}
+ ctx.resume();stop();gain=ctx.createGain();gain.gain.value=st.vol/100;gain.connect(an);if(!resume)step=0;next=ctx.currentTime+.05;since=ctx.currentTime;tick();timer=setInterval(tick,60)}
+function stop(){clearInterval(timer);timer=0;gain?.disconnect()}
 const btn=document.getElementById('mbtn'),panel=document.getElementById('mpanel');
 function draw(){btn.textContent=st.on?'🎵':'🔇';panel.innerHTML='<b>Музыка</b>'+TR.map((t,i)=>`<button data-m="${i}" class="${st.on&&st.track===i?'sel':''}">${t[0]}</button>`).join('')+`<button data-m="auto">${st.auto?'🔁 Авто-смена: вкл':'🔁 Авто-смена: выкл'}</button><div class="mrow"><button data-m="prev">⏮ Предыдущая</button><button data-m="next">Следующая ⏭</button></div><button data-m="off">${st.on?'⏸ Пауза':'▶ Играть'}</button><label>Громкость<input type="range" min="0" max="100" value="${st.vol}"></label><button data-m="close">Закрыть</button>`}
 btn.onclick=()=>{panel.hidden=!panel.hidden;draw()};
@@ -742,7 +734,7 @@ function select(i){st.track=(i+TR.length)%TR.length;st.on=true;play();keep();dra
 panel.onclick=e=>{const m=e.target.dataset.m;if(m===undefined)return;if(m==='close'){panel.hidden=true;return}
  if(m==='auto'){st.auto=!st.auto;since=ctx?ctx.currentTime:0;keep();draw();return}
  if(m==='off')toggle();else if(m==='prev'||m==='next')select(st.track+(m==='next'?1:-1));else select(+m)};
-function setVolume(v){st.vol=v;if(gain)gain.gain.value=v/100;if(customAudio)customAudio.volume=v/100;keep()}
+function setVolume(v){st.vol=v;if(gain)gain.gain.value=v/100;keep()}
 panel.oninput=e=>{setVolume(+e.target.value);changed()};
 // браузер разрешает звук только после касания
 addEventListener('click',e=>{if(st.on&&!timer&&!window.__mwFile&&!e.target.closest('#mpanel,#mbtn,#mus'))play(true)});
