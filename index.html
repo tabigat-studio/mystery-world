@@ -3631,7 +3631,7 @@ if(location.protocol.startsWith('http')){
 E();
 </script><script>/* 2.7: подготовка к оригинальному саундтреку Tabigat Studio. Файлов нет — звучит прежняя музыка. */
 (()=>{
-const MAN={menu:'music/beyond-the-horizon.mp3',explore:'music/world-exploration.mp3',arena:'music/world-arena.mp3',lobby:'music/multiplayer-lobby.mp3',victory:'music/victory.mp3',calm:'music/calm-background.mp3'};
+const MAN={menu:'music/Horizons-Unseen.mp3',explore:'music/Horizons-Unseen.mp3',arena:'music/Horizons-Unseen.mp3',lobby:'music/Horizons-Unseen.mp3',victory:'music/Horizons-Unseen.mp3',calm:'music/Horizons-Unseen.mp3'};
 const FADE=1400,have={};let cur=null,aud=null,want=null,seq=0;
 const M=()=>window.mwMusic;
 async function src(k){if(k in have)return have[k];let u=null;try{const r=await fetch(MAN[k]);const ct=r.headers.get('content-type')||'';if(r.ok&&!/text\/html/.test(ct)){const b=await r.blob();if(b.size>2000)u=URL.createObjectURL(b)}}catch{}have[k]=u;return u}
