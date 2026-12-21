@@ -3,6 +3,7 @@
 // Персонал (MODERATOR+, 2FA-сеанс): GET /api/admin/support, GET /api/admin/support/ticket?id=, POST /api/admin/support/reply, POST /api/admin/support/status
 import {RANK,rank} from './sec.js';
 import {sendMail} from './mail.js';
+import {badText} from './moderation.js';
 export const CATS=['tech','bug','account','idea','report','question','other'];
 export const STAT=['new','progress','waiting','resolved','closed'];
 const NAME={new:'New',progress:'In Progress',waiting:'Waiting for User',resolved:'Resolved',closed:'Closed'};
@@ -40,6 +41,7 @@ export function supportRoutes(R,D){const{J,E,rl,now}=D;
  R['POST /api/support/tickets']=async(c)=>{if(!await rl(c.env,'sp:'+c.u.id,5,3600))return E('rate',429);
   const b=await rb(c.r);if(!b)return E('bad');const cat=String(b.category||''),sub=strip(b.subject,120),text=strip(b.message,4000);
   if(!CATS.includes(cat)||sub.length<3||text.length<10)return E('bad');
+  if(badText(sub)||badText(text))return E('inappropriate',422);
   const t=now(),f=await fp(c.u.id+'|'+sub+'|'+text),dup=await c.env.DB.prepare('SELECT id FROM support_tickets WHERE user_id=? AND fp=? AND created>?').bind(c.u.id,f,t-600000).first();
   if(dup)return J({ok:1,id:dup.id,no:tno(dup.id),duplicate:1});
   const open=await c.env.DB.prepare("SELECT COUNT(*) n FROM support_tickets WHERE user_id=? AND status NOT IN('resolved','closed')").bind(c.u.id).first();if(open.n>=10)return E('too_many_open',429);
@@ -57,7 +59,7 @@ export function supportRoutes(R,D){const{J,E,rl,now}=D;
   if(t.unread_user)await c.env.DB.prepare('UPDATE support_tickets SET unread_user=0 WHERE id=?').bind(id).run();
   return J({ticket:{...tOut(t),unread:0},messages:await msgs(c.env,id)})};
  R['POST /api/support/reply']=async(c)=>{if(!await rl(c.env,'spr:'+c.u.id,20,3600))return E('rate',429);
-  const b=await rb(c.r);if(!b)return E('bad');const id=Math.floor(+b.id)||0,text=strip(b.message,4000);if(text.length<2)return E('bad');
+  const b=await rb(c.r);if(!b)return E('bad');const id=Math.floor(+b.id)||0,text=strip(b.message,4000);if(text.length<2)return E('bad');if(badText(text))return E('inappropriate',422);
   const t0=await c.env.DB.prepare('SELECT * FROM support_tickets WHERE id=? AND user_id=?').bind(id,c.u.id).first();if(!t0)return E('not_found',404);
   if(t0.status==='closed')return E('closed',409);
   const n=await c.env.DB.prepare('SELECT COUNT(*) n FROM support_messages WHERE ticket_id=?').bind(id).first();if(n.n>=200)return E('too_long',409);

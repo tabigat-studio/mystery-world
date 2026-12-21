@@ -6,6 +6,7 @@ import {adminRoutes} from './admin.js';
 import {progressRoutes} from './progress.js';
 import {rewardsRoutes} from './rewards.js';
 import {supportRoutes,supportRetry} from './support.js';
+import {badText} from './moderation.js';
 export {Room} from './room.js';
 const H={'access-control-allow-origin':'*','access-control-allow-headers':'authorization,content-type,sec-websocket-protocol','access-control-allow-methods':'GET,POST,PUT,PATCH,DELETE,OPTIONS','access-control-max-age':'86400'};
 const J=(d,s=200)=>new Response(JSON.stringify(d),{status:s,headers:{...H,'content-type':'application/json;charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'}});
@@ -104,7 +105,7 @@ R['POST /api/block']=async(c)=>{const b=await body(c.r);const t=b&&await byPid(c
 R['POST /api/unblock']=async(c)=>{const b=await body(c.r);const t=b&&await byPid(c.env,b.id);if(!t)return E('not_found',404);await c.env.DB.prepare('DELETE FROM blocks WHERE blocker=? AND blocked=?').bind(c.u.id,t.id).run();return J({ok:1})};
 R['GET /api/blocks']=async(c)=>J({users:(await c.env.DB.prepare('SELECT u.* FROM blocks b JOIN users u ON u.id=b.blocked WHERE b.blocker=?').bind(c.u.id).all()).results.map(u=>pub(u))});
 R['POST /api/report']=async(c)=>{const b=await body(c.r);const t=b&&await byPid(c.env,b.id);if(!t||t.id===c.u.id)return E('not_found',404);if(!await rl(c.env,'rep:'+c.u.id,10,3600))return E('rate',429);
- const why=clean(b.reason,200);if(!why)return E('reason');await c.env.DB.prepare('INSERT INTO reports(reporter,target,reason,created) VALUES(?,?,?,?)').bind(c.u.id,t.id,why,now()).run();return J({ok:1})};
+ const why=clean(b.reason,200);if(!why)return E('reason');if(badText(why))return E('inappropriate',422);await c.env.DB.prepare('INSERT INTO reports(reporter,target,reason,created) VALUES(?,?,?,?)').bind(c.u.id,t.id,why,now()).run();return J({ok:1})};
 /* ---------- комнаты и приглашения ---------- */
 const SZ=[2,4,6,8,10,15,20,30];
 async function newRoom(env,u,o,kind,pub){const mode=MODES.includes(o.mode)?o.mode:'mixed',rounds=Math.min(20,Math.max(3,+o.rounds||8)),secs=Math.min(60,Math.max(5,+o.secs||15)),max=kind==='duel'?2:(SZ.includes(+o.max)?+o.max:4);
