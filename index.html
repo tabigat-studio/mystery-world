@@ -1218,13 +1218,13 @@ function stagePlay(kind){
    if(run.pass){
     open(id);if(!S.visited.includes(id))S.visited.push(id);
     const isNew=kind==='classic'?run.stage===S.journey:run.stage===S.trip.step;
-    if(isNew){kind==='classic'?S.journey++:S.trip.step++;S.score+=50;S.coins+=20;run.reward='Награда за этап: +50 очков, +20 монет.';
-     if(kind==='trip'&&S.trip.step===route.length){S.tripsDone++;S.score+=200;S.coins+=100;run.reward+=' 🏕 Маршрут завершён: ещё +200 очков и +100 монет!'}}
+    if(isNew){kind==='classic'?S.journey++:S.trip.step++;S.score+=50;S.coins+=20;run.reward='Награда за этап (отдельно от ответов): +50 очков, +20 монет.';run.bonus=50;
+     if(kind==='trip'&&S.trip.step===route.length){S.tripsDone++;S.score+=200;S.coins+=100;run.bonus+=200;run.reward+=' 🏕 Маршрут завершён: ещё +200 очков и +100 монет!'}}
    }
    S.best.journey=Math.max(S.best.journey||0,run.score);check()}x(S);stagePlay(kind)}});
 }
 function stageEnd(kind){const run=S.runs['journey_'+kind],route=kind==='classic'?l:S.trip.route;
- ui(run.pass?'Этап пройден!':'Попробуйте ещё раз',`<section class="card"><h2>${run.right} из 3</h2><p>+${run.score} очков за ответы. ${run.reward}</p></section>${run.pass?countryCard(route[run.stage]):''}
+ ui(run.pass?'Этап пройден!':'Попробуйте ещё раз',`<section class="card"><h2>${run.right} из 3</h2><p>За ответы: +${run.score} очков. ${run.reward}</p>${run.bonus?`<p><b>Всего за этап: +${run.score+run.bonus} очков</b></p>`:''}</section>${run.pass?countryCard(route[run.stage]):''}
  ${run.pass&&run.stage+1<route.length?'<button class="primary" data-a="go">Продолжить путь →</button>':''}${run.pass?'':'<button class="primary" data-a="retry">Повторить этап</button>'}<button data-a="back">К маршрутам</button>`,
  {go:()=>stageStart(kind,run.stage+1),retry:()=>{delete S.runs['journey_'+kind];stageStart(kind,run.stage)},back:O});
 }
