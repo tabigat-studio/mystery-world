@@ -773,21 +773,35 @@ draw();
 // Фото из Википедии (только со свободной лицензией). Своё фото в папке photos имеет приоритет.
 (()=>{const T={"fr": ["Eiffel Tower", "Эйфелева башня"], "it": ["Colosseum", "Колизей"], "gb": ["Big Ben", "Биг-Бен"], "es": ["Camp Nou", "Камп Ноу"], "de": ["Reichstag building", "Здание Рейхстага"], "gr": ["Panathenaic Stadium", "Панатинаикос (стадион)"], "nl": ["Rijksmuseum", "Рейксмюсеум"], "cz": ["Charles Bridge", "Карлов мост"], "at": ["Schönbrunn Palace", "Шёнбрунн"], "ru": ["Ostankino Tower", "Останкинская телебашня"], "pt": ["Belém Tower", "Башня Белен"], "dk": ["Tivoli Gardens", "Тиволи (парк, Копенгаген)"], "be": ["Atomium", "Атомиум"], "hu": ["Hungarian Parliament Building", "Здание венгерского парламента"], "pl": ["Palace of Culture and Science", "Дворец культуры и науки"], "se": ["Vasa Museum", "Музей Васа"], "no": ["Holmenkollbakken", "Холменколлен"], "fi": ["Suomenlinna", "Суоменлинна"], "ie": ["Trinity College Dublin", "Тринити-колледж (Дублин)"], "ua": ["Paton Bridge", "Мост Патона"], "tr": ["Galata Bridge", "Галатский мост"], "eg": ["Great Pyramid of Giza", "Пирамида Хеопса"], "ma": ["Jemaa el-Fnaa", "Джемаа-эль-Фна"], "ke": ["Nairobi National Park", "Найроби (национальный парк)"], "za": ["Table Mountain", "Столовая гора"], "tn": ["Bardo National Museum (Tunis)", "Национальный музей Бардо"], "et": ["National Museum of Ethiopia", "Национальный музей Эфиопии"], "jp": ["Arashiyama", "Арасияма"], "cn": ["Forbidden City", "Запретный город"], "in": ["Taj Mahal", "Тадж-Махал"], "th": ["Lumphini Park", "Парк Лумпхини"], "kh": ["Tonlé Sap", "Тонлесап"], "kr": ["Gyeongbokgung", "Кёнбоккун"], "sg": ["Gardens by the Bay", "Сады у залива"], "ae": ["Burj Khalifa", "Бурдж-Халифа"], "my": ["Petronas Towers", "Башни Петронас"], "vn": ["Long Biên Bridge", "Мост Лонгбьен"], "uz": ["Registan", "Регистан"], "np": ["Garden of Dreams", "Сад мечты (Катманду)"], "us": ["Brooklyn Bridge", "Бруклинский мост"], "ca": ["CN Tower", "Си-Эн Тауэр"], "mx": ["Palacio de Bellas Artes", "Дворец изящных искусств (Мехико)"], "cu": ["Morro Castle (Havana)", "Замок Эль-Морро (Гавана)"], "br": ["Sugarloaf Mountain", "Сахарная Голова"], "ar": ["Teatro Colón", "Колон (театр)"], "pe": ["Sacsayhuamán", "Саксайуаман"], "co": ["Gold Museum, Bogotá", "Музей золота (Богота)"], "cl": ["La Moneda Palace", "Ла-Монеда"], "au": ["Sydney Opera House", "Сиднейский оперный театр"], "nz": ["Museum of New Zealand Te Papa Tongarewa", "Те Папа Тонгарева"]},cache={};
 async function jget(u){const c=new AbortController(),t=setTimeout(()=>c.abort(),6000);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}}
-async function find(id,alt){for(const [lang,title] of T[id]?[['en',T[id][0]],['ru',T[id][1]]]:[['ru',alt]]){
- try{const q=new URLSearchParams({action:'query',prop:'pageimages',piprop:'thumbnail|name',pilicense:'free',pithumbsize:'960',redirects:'1',titles:title,format:'json',formatversion:'2',origin:'*'});
-  const page=(await jget(`https://${lang}.wikipedia.org/w/api.php?${q}`)).query.pages[0];
-  if(page.thumbnail)return{src:page.thumbnail.source,link:`https://${lang}.wikipedia.org/wiki/File:${encodeURIComponent(page.pageimage)}`}}catch{}
- try{const j=await jget(`https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title.replace(/ /g,'_'))}?redirect=true`);
-  const src=(j.thumbnail&&j.thumbnail.source)||(j.originalimage&&j.originalimage.source);
-  if(src)return{src,link:(j.content_urls&&j.content_urls.desktop&&j.content_urls.desktop.page)||`https://${lang}.wikipedia.org/wiki/${encodeURIComponent(title)}`}}catch{}}
- // статьи с точным названием нет: поиск. Берём только результат, чьё название совпадает с местом, и не флаг/герб/карту
+// Берём только настоящие фотографии места: монеты, марки, карты, флаги, гербы, рисунки и спутниковые снимки отсеиваются
+const BAD=/coin|moneda|numismat|монет|stamp|марк[аи] |почтов|\bmaps?\b|карт[аы]|locator|location|flags?\b|флаг|coat of arms|герб|logo|emblem|seal of|banknote|банкнот|купюр|medal|медал|token|painting|drawing|engraving|lithograph|poster|postcard|открытк|plaque|portrait|портрет|satellite|from space|\bISS\d|diagram|chart|plan of/i;
+const API=async(host,p)=>jget(`https://${host}/w/api.php?${new URLSearchParams({action:'query',format:'json',formatversion:'2',origin:'*',...p})}`);
+const INFO={prop:'imageinfo',iiprop:'url|size|mime|extmetadata',iiextmetadatafilter:'LicenseShortName|ObjectName|Categories',iiurlwidth:'960'};
+const byIndex=j=>(j.query?.pages||[]).sort((a,b)=>(a.index||0)-(b.index||0));
+function good(p){const x=p&&p.imageinfo&&p.imageinfo[0];if(!x||x.mime!=='image/jpeg'||x.width<800||x.width/x.height<.9||x.width/x.height>2.6)return null;
+ const m=x.extmetadata||{},text=[p.title,m.ObjectName?.value,m.Categories?.value].join(' | ').replace(/_/g,' ');
+ if(BAD.test(text)||!/^(CC|Public domain|No restrictions)/i.test(m.LicenseShortName?.value||''))return null;
+ return{src:x.thumburl,link:x.descriptionurl}}
+const files=async list=>{if(!list.length)return null;const got=(await API('commons.wikimedia.org',{titles:list.join('|'),...INFO})).query?.pages||[];for(const n of list){const r=good(got.find(p=>p.title===n.replace(/_/g,' ')));if(r)return r}return null};
+const search=async term=>{for(const p of byIndex(await API('commons.wikimedia.org',{generator:'search',gsrsearch:term+' filetype:bitmap',gsrnamespace:'6',gsrlimit:'20',...INFO}))){const r=good(p);if(r)return r}return null};
+const tryq=async f=>{try{return await f()}catch{return null}};
+async function article(lang,title,alt){const pr={prop:'pageprops|pageimages|langlinks',lllang:'en',piprop:'name',pilicense:'free',redirects:'1'};
+ let p=(await API(`${lang}.wikipedia.org`,{titles:title,...pr})).query?.pages?.[0];
+ if(p&&!p.missing)return p;
+ // статьи с точным названием нет: поиск, название результата должно совпадать с местом
  const GEN=/^(холм|озер|гор[аыу]$|горы|национальн|природн|парк|дворец|собор|крепост|водопад|остров|пустын|мост|башн|замок|храм|мечет|площад|музе|стар|город|долин|каньон|пляж|река|реки|залив|вулкан|руины|центр|больш|велик|бухт)/,
   low=t=>String(t).toLowerCase().replace(/ё/g,'е'),words=low(alt).split(/[^а-яa-z]+/).filter(w=>w.length>3),key=words.filter(w=>!GEN.test(w)),need=(key.length?key:words).map(w=>w.slice(0,Math.max(4,w.length-2)));
- if(need.length)try{const q=new URLSearchParams({action:'query',generator:'search',gsrsearch:alt,gsrlimit:'8',prop:'pageimages',piprop:'thumbnail|name',pilicense:'free',pithumbsize:'960',format:'json',formatversion:'2',origin:'*'});
-  const hit=((await jget(`https://ru.wikipedia.org/w/api.php?${q}`)).query?.pages||[]).sort((a,b)=>a.index-b.index)
-   .find(p=>p.thumbnail&&!/flag|coat|locator|map|emblem|seal|флаг|герб|карт|\.svg/i.test(p.pageimage)&&need.some(w=>low(p.title).includes(w)));
-  if(hit)return{src:hit.thumbnail.source,link:`https://ru.wikipedia.org/wiki/File:${encodeURIComponent(hit.pageimage)}`}}catch{}
- return null}
+ return byIndex(await API(`${lang}.wikipedia.org`,{generator:'search',gsrsearch:title,gsrlimit:'6',...pr})).find(q=>need.some(w=>low(q.title).includes(w)))||null}
+async function find(id,alt){const known='mw-ph3-'+id;try{const v=JSON.parse(localStorage.getItem(known));if(v&&v.src)return v}catch{}
+ const[lang,title]=T[id]?['en',T[id][0]]:['ru',alt];
+ const a=await tryq(()=>article(lang,title,alt)),en=T[id]?T[id][0]:a?.langlinks?.[0]?.title,qid=a?.pageprops?.wikibase_item;
+ // 1) «изображение» объекта из Викиданных (обычно фотография) 2) главное фото статьи 3) поиск на Викискладе
+ let r=qid&&await tryq(async()=>files((((await API('www.wikidata.org',{action:'wbgetclaims',entity:qid,property:'P18'})).claims||{}).P18||[]).map(c=>'File:'+c.mainsnak.datavalue.value).slice(0,3)));
+ r||=a?.pageimage&&await tryq(()=>files(['File:'+a.pageimage]));
+ r||=en&&await tryq(()=>search(en));
+ r||=await tryq(()=>search(alt));
+ if(r)try{localStorage.setItem(known,JSON.stringify(r))}catch{}
+ return r||null}
 new MutationObserver(()=>{for(const img of document.querySelectorAll('figure img:not([data-w])')){
  img.dataset.w=1;const id=(img.getAttribute('src').match(/^photos\/(\w\w)\.jpg$/)||[])[1],fig=img.parentNode;if(!id)continue;
  const note=t=>{const sm=fig.querySelector('figcaption small');if(sm)sm.textContent=t};
@@ -798,8 +812,8 @@ new MutationObserver(()=>{for(const img of document.querySelectorAll('figure img
   if(!r){delete cache[id];if(!img.isConnected)return;if(n<1){setTimeout(()=>apply(n+1),2000)}else{fig.classList.add('nophoto');note(navigator.onLine===false?'📷 Фото недоступно без интернета':'📷 Фото сейчас не загрузилось. Можно отвечать без него');again()}return}
   if(!img.isConnected)return;
   const spare=img.src;
-  let lt=setTimeout(()=>{if(!img.naturalWidth&&img.onerror)img.onerror()},9000);img.onerror=()=>{if(img.hasAttribute('crossorigin')){img.removeAttribute('crossorigin');img.src=r.src}else{clearTimeout(lt);img.onerror=null;img.src=spare;fig.classList.add('nophoto');note('📷 Фото сейчас не загрузилось. Можно отвечать без него');delete cache[id];again()}};
-  img.onload=()=>{clearTimeout(lt);fig.classList.remove('nophoto');if(fig.nextElementSibling?.className!=='credit')fig.insertAdjacentHTML('afterend',`<a class="credit" href="${r.link}" target="_blank" rel="noopener">Фото: Википедия · автор и лицензия</a>`);img.onload=null};
+  let lt=setTimeout(()=>{if(!img.naturalWidth&&img.onerror)img.onerror()},9000);img.onerror=()=>{if(img.hasAttribute('crossorigin')){img.removeAttribute('crossorigin');img.src=r.src}else{clearTimeout(lt);img.onerror=null;img.src=spare;fig.classList.add('nophoto');note('📷 Фото сейчас не загрузилось. Можно отвечать без него');delete cache[id];try{localStorage.removeItem('mw-ph3-'+id)}catch{}again()}};
+  img.onload=()=>{clearTimeout(lt);fig.classList.remove('nophoto');if(fig.querySelector('figcaption b')?.textContent.trim()&&fig.nextElementSibling?.className!=='credit')fig.insertAdjacentHTML('afterend',`<a class="credit" href="${r.link}" target="_blank" rel="noopener">Фото: Википедия · автор и лицензия</a>`);img.onload=null};
   img.crossOrigin="anonymous";img.src=r.src};
  if(fig.classList.contains('nophoto'))apply();else img.addEventListener('error',()=>apply(),{once:true});
 }}).observe(document.getElementById('app'),{childList:true,subtree:true})})();

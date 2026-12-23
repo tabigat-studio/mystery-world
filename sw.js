@@ -1,4 +1,4 @@
-const CORE='mw-core-3.0.1-fd86d443',PHOTOS='mw-photos-2';
+const CORE='mw-core-3.0.1-b7a22a79',PHOTOS='mw-photos-2';
 const FILES=['./','index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CORE).then(c=>c.addAll(FILES)).then(()=>caches.keys()).then(ks=>{if(!self.registration.active||ks.some(n=>n.startsWith('mw-core-')&&!n.startsWith('mw-core-3.0.1')))return self.skipWaiting();return self.clients.matchAll().then(cs=>cs.forEach(c=>c.postMessage({type:'mw-update'})))})));
 self.addEventListener('message',e=>{if(e.data&&e.data.type==='skip')self.skipWaiting()});
