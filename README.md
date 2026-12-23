@@ -12,7 +12,7 @@ Solo modes work without an account and offline. With a free account you can play
 ## Features
 - **Online (account needed):** rooms by code, matches with other players, friends and invitations, leaderboard, leagues, progress sync, messages to the administrator
 - Play against AI
-- **"Where is this street?"** — guess the country from a Street View panorama (not switched on yet: the Google Maps key is still missing)
+- **"Where is this street?"** — guess the country from a 360° panorama (free 360° panoramas from Wikimedia Commons; needs internet)
 - 195 countries, photos of places, flags, an interactive world map
 - 5 difficulty levels, a daily riddle, daily tasks
 - Modes: classic (country, city, riddles), expedition, traveler's passport, "Guess the flag", "World capitals", "Guess the region", "Around the world"
@@ -32,7 +32,7 @@ Modern browsers on phones, tablets and computers (Chrome, Safari, Firefox, Edge)
 3. Or open `index.html` from this repository locally — the game runs, but without the offline cache (a Service Worker needs HTTPS or localhost).
 
 ## Offline mode
-After the first load over HTTPS the game is cached and opens without internet. Flags, the map and texts are built in. Photos are loaded from Wikipedia: offline you only see the ones already shown before. Online play and Street View need internet.
+After the first load over HTTPS the game is cached and opens without internet. Flags, the map and texts are built in. Photos are loaded from Wikipedia: offline you only see the ones already shown before. Online play and 360° panoramas need internet.
 Without an account, progress is stored **only on your device** (IndexedDB). Clearing the site's data deletes it — save a backup first in "Settings → Progress". With an account you can save progress to the server and restore it.
 
 ## Instructions for beta testers

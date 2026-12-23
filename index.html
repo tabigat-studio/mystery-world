@@ -3564,7 +3564,7 @@ async function admSupport3(box,fail){let st='',cat='',q='';
   box.querySelector('#ac').onclick=async()=>{const s=box.querySelector('#ast').value;if(!s)return;try{await mpApi('POST','/api/admin/support/status',{id,status:s});open(id)}catch(e){box.querySelector('#am').textContent=supErr(e)}}}catch(e){fail(e,()=>open(id))}};
  load()}
 
-/* --- режим «Где эта улица?» (Google Street View) --- */
+/* --- режим «Где эта улица?»: панорамы 360° из Викисклада (бесплатно, без ключа); с ключом карт: Google Street View --- */
 const SV_PTS='fr,48.8584,2.2945 it,41.8902,12.4922 gb,51.5007,-0.1246 es,41.4036,2.1744 de,52.5163,13.3777 nl,52.3731,4.8926 cz,50.0865,14.4114 at,48.2085,16.3731 ch,46.948,7.4474 gr,37.9755,23.7348 pt,38.6975,-9.206 se,59.3251,18.0711 no,60.3975,5.3245 dk,55.6798,12.5912 pl,50.0619,19.9369 hu,47.5025,19.0405 ie,53.3441,-6.2675 is,64.1466,-21.9426 ee,59.437,24.7453 fi,60.1699,24.9524 be,50.8467,4.3525 hr,42.641,18.1106 ru,55.7539,37.6208 ua,50.4501,30.5234 tr,41.0082,28.9784 il,31.7767,35.2345 ae,25.1972,55.2744 us,40.758,-73.9855 ca,43.6426,-79.3871 mx,19.4326,-99.1332 br,-22.9707,-43.1823 ar,-34.6037,-58.3816 cl,-33.4372,-70.6506 pe,-13.517,-71.9785 co,4.5981,-74.076 uy,-34.9067,-56.2 ec,-0.2202,-78.5123 jp,35.6595,139.7005 kr,37.5759,126.9769 th,13.75,100.4913 sg,1.2834,103.8607 my,3.1579,101.7116 id,-8.5069,115.2625 in,28.6129,77.2295 ph,14.5995,120.9842 bt,27.4712,89.6339 au,-33.8568,151.2153 nz,-36.8485,174.7633 za,-33.9036,18.4211 ke,-1.2864,36.8172 gh,5.556,-0.1969 sn,14.6928,-17.4467'.split(' ').map(v=>{const[i,a,o]=v.split(',');return{id:i,lat:+a,lng:+o}});
 let svMaps,svBox,svPano;
 const svT=(a,b,c,d,e)=>rwL(a,b,c,d,e),svTitle=()=>svT('Где эта улица?','Wo ist diese Straße?','Where is this street?','Dov’è questa strada?','Où est cette rue ?');
@@ -3574,32 +3574,81 @@ function svMsg(text,retry){ui(svTitle(),`<section class="card"><p data-keep>${te
 function svLoad(){return svMaps||=(async()=>{const{key}=await mpApi('GET','/api/maps/config');if(!key)throw{error:'nokey'};
  await new Promise((ok,no)=>{window.__svReady=ok;window.gm_authFailure=()=>{svMaps=null;svMsg(svT('Google не принял ключ карт. Режим временно недоступен.','Google hat den Kartenschlüssel abgelehnt. Der Modus ist vorübergehend nicht verfügbar.','Google rejected the maps key. The mode is temporarily unavailable.','Google ha rifiutato la chiave delle mappe. Modalità temporaneamente non disponibile.','Google a refusé la clé des cartes. Mode temporairement indisponible.'))};
   const s=document.createElement('script');s.src=`https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(key)}&v=weekly&loading=async&callback=__svReady&language=${S.lang||'ru'}`;s.onerror=()=>{s.remove();no({error:'network'})};document.head.append(s)})})().catch(e=>{svMaps=null;throw e})}
+// Бесплатные панорамы: ищем на Викискладе снимки 360° по названию страны, берём только свободные лицензии
+async function svFind(id){const known='mw-360-'+id;try{const v=JSON.parse(localStorage.getItem(known));if(v&&v.length)return v[Math.random()*v.length|0]}catch{}
+ const name=new Intl.DisplayNames(['en'],{type:'region'}).of(id.toUpperCase()),found=[];
+ for(const q of [`hastemplate:Pano360 ${name}`,`equirectangular ${name}`,`"360 panorama" ${name}`,`photosphere ${name}`]){
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),9000);let j;
+  try{j=await(await fetch('https://commons.wikimedia.org/w/api.php?'+new URLSearchParams({action:'query',format:'json',formatversion:'2',origin:'*',generator:'search',gsrsearch:q+' filetype:bitmap',gsrnamespace:'6',gsrlimit:'40',prop:'imageinfo',iiprop:'url|size|mime|extmetadata',iiextmetadatafilter:'LicenseShortName|ObjectName|Categories|Artist',iiurlwidth:'3840'}),{signal:c.signal})).json()}catch{continue}finally{clearTimeout(t)}
+  for(const p of j.query?.pages||[]){const x=p.imageinfo?.[0];if(!x||x.mime!=='image/jpeg'||x.width<3000)continue;
+   const r=x.width/x.height,m=x.extmetadata||{},text=[p.title,m.ObjectName?.value,m.Categories?.value].join(' | ').replace(/_/g,' ');
+   if(r<1.95||r>2.05||!/360|equirect|photo ?sphere|pano360|spherical/i.test(text)||/\bmaps?\b|globe|blue marble|\bearth\b|\bworld map|relief|topograph|satellite|\bNASA\b|\bmars\b|\bmoon\b|render|simulat|location/i.test(text))continue;
+   const lic=m.LicenseShortName?.value||'';if(!/^(CC|Public domain|No restrictions)/i.test(lic))continue;
+   const div=document.createElement('template');div.innerHTML=m.Artist?.value||'';
+   found.push({src:x.thumburl||x.url,link:x.descriptionurl,lic,by:(div.content.textContent||'').trim().slice(0,60)})}
+  if(found.length>=3)break}
+ if(!found.length)return null;
+ try{localStorage.setItem(known,JSON.stringify(found.slice(0,8)))}catch{}
+ return found[Math.random()*Math.min(found.length,8)|0]}
+const svImage=url=>new Promise((ok,no)=>{const i=new Image(),t=setTimeout(()=>no(new Error('timeout')),20000);i.crossOrigin='anonymous';i.onload=()=>{clearTimeout(t);ok(i)};i.onerror=()=>{clearTimeout(t);no(new Error('image'))};i.src=url});
+// Простой просмотрщик 360°: палец или мышь поворачивают, кнопки и щипок приближают
+let svView;
+function svViewer(){if(svView!==undefined)return svView;
+ const cv=document.createElement('canvas');cv.style.cssText='width:100%;height:100%;display:block;touch-action:none;cursor:grab';cv.setAttribute('aria-label','360°');
+ const gl=cv.getContext('webgl');if(!gl)return svView=null;
+ const sh=(type,src)=>{const o=gl.createShader(type);gl.shaderSource(o,src);gl.compileShader(o);return o},pr=gl.createProgram();
+ gl.attachShader(pr,sh(gl.VERTEX_SHADER,'attribute vec2 a;varying vec2 v;void main(){v=a;gl_Position=vec4(a,0.,1.);}'));
+ gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,'precision highp float;varying vec2 v;uniform sampler2D t;uniform float yaw,pitch,tf,asp;void main(){vec3 d=normalize(vec3(v.x*tf*asp,v.y*tf,1.));float cp=cos(pitch),sp=sin(pitch);d=vec3(d.x,d.y*cp+d.z*sp,d.z*cp-d.y*sp);float lon=atan(d.x,d.z)+yaw,lat=asin(clamp(d.y,-1.,1.));gl_FragColor=texture2D(t,vec2(fract(lon/6.2831853+.5),.5-lat/3.1415927));}'));
+ gl.linkProgram(pr);gl.useProgram(pr);
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+ const a=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
+ gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());for(const[k,val]of[['WRAP_S','CLAMP_TO_EDGE'],['WRAP_T','CLAMP_TO_EDGE'],['MIN_FILTER','LINEAR'],['MAG_FILTER','LINEAR']])gl.texParameteri(gl.TEXTURE_2D,gl['TEXTURE_'+k],gl[val]);
+ const u=n=>gl.getUniformLocation(pr,n),U={yaw:u('yaw'),pitch:u('pitch'),tf:u('tf'),asp:u('asp')};
+ let yaw=0,pitch=0,fov=85,raf=0;
+ const draw=()=>{raf=0;if(!cv.isConnected)return;const d=Math.min(2,devicePixelRatio||1),w=Math.round(cv.clientWidth*d),h=Math.round(cv.clientHeight*d);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+  gl.viewport(0,0,w,h);gl.uniform1f(U.yaw,yaw);gl.uniform1f(U.pitch,pitch);gl.uniform1f(U.tf,Math.tan(fov*Math.PI/360));gl.uniform1f(U.asp,w/(h||1));gl.drawArrays(gl.TRIANGLES,0,3)};
+ const redraw=()=>{raf||=requestAnimationFrame(draw)},zoom=k=>{fov=Math.max(35,Math.min(100,fov*k));redraw()};
+ const ptr=new Map();let gap=0;
+ cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});gap=0};
+ cv.onpointerup=cv.onpointercancel=e=>{ptr.delete(e.pointerId);gap=0};
+ cv.onpointermove=e=>{const p=ptr.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+  if(ptr.size>1){const[m,n]=[...ptr.values()],g=Math.hypot(m.x-n.x,m.y-n.y);if(gap&&g)zoom(gap/g);gap=g;return}
+  const k=fov*Math.PI/180/(cv.clientHeight||300);yaw-=dx*k;pitch=Math.max(-1.45,Math.min(1.45,pitch+dy*k));redraw()};
+ cv.onwheel=e=>{e.preventDefault();zoom(e.deltaY>0?1.1:.9)};
+ return svView={cv,zoom,redraw,set(img){const max=Math.min(4096,gl.getParameter(gl.MAX_TEXTURE_SIZE));let src=img;
+   if(img.width>max){src=document.createElement('canvas');src.width=max;src.height=max/2;src.getContext('2d').drawImage(img,0,0,max,max/2)}
+   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,src);yaw=Math.random()*6.28;pitch=0;fov=85;redraw()}}}
 async function svStart(){
  ui(svTitle(),`<section class="card"><p>${mpT('Загрузка…')}</p></section>${svBack()}`,{back:()=>E()});
  if(navigator.onLine===false)return svMsg(svT('Для этого режима нужен интернет.','Für diesen Modus brauchst du Internet.','This mode needs the internet.','Questa modalità richiede internet.','Ce mode nécessite internet.'),true);
- try{await svLoad()}catch(e){return svMsg(e&&e.error==='network'?svT('Не удалось загрузить карты Google. Проверьте интернет.','Google Maps konnte nicht geladen werden. Prüfe die Verbindung.','Google Maps could not be loaded. Check your connection.','Impossibile caricare Google Maps. Controlla la connessione.','Impossible de charger Google Maps. Vérifiez la connexion.'):svT('Режим скоро заработает: мы ещё настраиваем карты Google.','Der Modus startet bald: Google Maps wird noch eingerichtet.','This mode is coming soon: Google Maps is still being set up.','Modalità in arrivo: stiamo ancora configurando Google Maps.','Mode bientôt disponible : Google Maps est en cours de configuration.'),true)}
- svRound({list:svShuffle(SV_PTS),n:0,score:0,right:0})}
+ let google_=false;try{await svLoad();google_=true}catch{}
+ if(!google_&&!svViewer())return svMsg(svT('Этот телефон не поддерживает панорамы 360°.','Dieses Gerät unterstützt keine 360°-Panoramen.','This device does not support 360° panoramas.','Questo dispositivo non supporta i panorami a 360°.','Cet appareil ne prend pas en charge les panoramas à 360°.'));
+ svRound({list:svShuffle(SV_PTS),n:0,score:0,right:0,free:!google_})}
 async function svRound(g){
  if(g.n>=5)return svEnd(g);
  ui(svTitle(),`<section class="card"><p>${mpT('Загрузка…')}</p></section>${svBack()}`,{back:()=>E()});
  const mark=document.querySelector('#app main');
- let data=null,pt=null;const svc=new google.maps.StreetViewService();
- while(!data&&g.list.length){pt=g.list.pop();try{data=(await svc.getPanorama({location:{lat:pt.lat,lng:pt.lng},radius:800,preference:'nearest',sources:[google.maps.StreetViewSource.GOOGLE]})).data}catch{}}
+ let data=null,pt=null,img=null,tries=0;const svc=g.free?null:new google.maps.StreetViewService();
+ while(g.free&&!img&&g.list.length&&tries<12){pt=g.list.pop();tries++;try{data=await svFind(pt.id);if(data)img=await svImage(data.src)}catch{try{localStorage.removeItem('mw-360-'+pt.id)}catch{}}if(!mark.isConnected)return}
+ if(g.free&&!img)data=null;
+ while(!g.free&&!data&&g.list.length){pt=g.list.pop();try{data=(await svc.getPanorama({location:{lat:pt.lat,lng:pt.lng},radius:800,preference:'nearest',sources:[google.maps.StreetViewSource.GOOGLE]})).data}catch{}}
  if(!mark||!mark.isConnected)return;                       // игрок уже ушёл с экрана
  if(!data)return svMsg(svT('Панорамы не загрузились. Попробуйте ещё раз.','Panoramen wurden nicht geladen.','Panoramas did not load. Please try again.','I panorami non si sono caricati.','Les panoramas ne se sont pas chargés.'),true);
  const same=IDS.filter(i=>i!==pt.id&&DB[i].continent===DB[pt.id].continent),known=same.filter(i=>SV_PTS.some(p=>p.id===i)),pool=known.length>=3?known:same;
  const opts=svShuffle([pt.id,...svShuffle(pool).slice(0,3)]);let done=false,sec=30,timer;
- const show=(picked)=>{const after=done?`<p><b>${picked===pt.id?'✅':'❌'} ${DB[pt.id].flag} ${DB[pt.id].country}</b></p><button class="primary" data-a="next">${mpT('Дальше')}</button>`:'';
-  ui(`${svTitle()} · ${g.n+1}/5`,`<div id="svhost" style="height:52vh;min-height:280px;border-radius:16px;overflow:hidden;background:#0e1f47"></div><p class="hud">⭐ ${g.score} · ⏱ <span id="svsec">${sec}</span></p>${opts.map((o,i)=>`<button class="ans" data-a="o${i}" ${done?'disabled':''} style="${done&&o===pt.id?'outline:3px solid #3ddc97':done&&o===picked?'outline:3px solid #ff6b6b':''}">${DB[o].country}</button>`).join('')}${after}${svBack()}`,
-   {...Object.fromEntries(opts.map((o,i)=>['o'+i,()=>{if(done)return;done=true;clearInterval(timer);if(o===pt.id){g.right++;g.score+=100+sec*3}show(o)}])),next:()=>{g.n++;svRound(g)},back:()=>{clearInterval(timer);E()}});
-  if(!svBox){svBox=document.createElement('div');svBox.style.cssText='width:100%;height:100%'}
-  document.getElementById('svhost').append(svBox)};
+ const show=(picked)=>{const credit=g.free?`<p><small data-keep>📷 <a href="${mpEsc(data.link)}" target="_blank" rel="noopener">${mpEsc(data.by||'Wikimedia Commons')} · ${mpEsc(data.lic)}</a></small></p>`:'';
+  const after=done?`${credit}<p><b>${picked===pt.id?'✅':'❌'} ${DB[pt.id].flag} ${DB[pt.id].country}</b></p><button class="primary" data-a="next">${mpT('Дальше')}</button>`:'';
+  ui(`${svTitle()} · ${g.n+1}/5`,`<div id="svhost" style="height:42vh;min-height:220px;border-radius:16px;overflow:hidden;background:#0e1f47"></div>${g.free?'<p style="display:flex;gap:8px;justify-content:center;margin:6px 0"><button data-a="zin" aria-label="+">🔍 +</button><button data-a="zout" aria-label="−">🔍 −</button></p>':''}<p class="hud">⭐ ${g.score} · ⏱ <span id="svsec">${sec}</span></p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">${opts.map((o,i)=>`<button class="ans" data-a="o${i}" ${done?'disabled':''} style="margin:0;${done&&o===pt.id?'outline:3px solid #3ddc97':done&&o===picked?'outline:3px solid #ff6b6b':''}">${DB[o].country}</button>`).join('')}</div>${after}${svBack()}`,
+   {...Object.fromEntries(opts.map((o,i)=>['o'+i,()=>{if(done)return;done=true;clearInterval(timer);if(o===pt.id){g.right++;g.score+=100+sec*3}show(o)}])),zin:()=>svView.zoom(.8),zout:()=>svView.zoom(1.25),next:()=>{g.n++;svRound(g)},back:()=>{clearInterval(timer);E()}});
+  if(!g.free&&!svBox){svBox=document.createElement('div');svBox.style.cssText='width:100%;height:100%'}
+  const el=g.free?svView.cv:svBox;document.getElementById('svhost').append(el);if(g.free)svView.redraw()};
  show();
+ if(g.free){svView.set(img)}else{
  const view={addressControl:false,showRoadLabels:false,fullscreenControl:false,panControl:false,motionTracking:false,motionTrackingControl:false,enableCloseButton:false};
  if(!svPano)svPano=new google.maps.StreetViewPanorama(svBox,view);
- svPano.setPano(data.location.pano);svPano.setPov({heading:Math.random()*360,pitch:0});svPano.setZoom(0);svPano.setVisible(true);
+ svPano.setPano(data.location.pano);svPano.setPov({heading:Math.random()*360,pitch:0});svPano.setZoom(0);svPano.setVisible(true);}
  const clock=()=>document.getElementById('svsec');
- timer=setInterval(()=>{if(done||!svBox.isConnected)return clearInterval(timer);if(sec>0)sec--;const c=clock();if(c)c.textContent=sec},1000)}
+ timer=setInterval(()=>{if(done||!(g.free?svView.cv:svBox).isConnected)return clearInterval(timer);if(sec>0)sec--;const c=clock();if(c)c.textContent=sec},1000)}
 function svEnd(g){S.score+=g.score;S.best||={};S.best.street=Math.max(S.best.street||0,g.score);x(S);
  ui(svTitle(),`<section class="card"><h3>🏁 ${g.right}/5</h3><p>⭐ ${g.score} · 🏆 ${S.best.street}</p></section><button class="primary" data-a="again">${svT('Сыграть ещё','Nochmal spielen','Play again','Gioca ancora','Rejouer')}</button>${svBack()}`,{again:()=>svStart(),back:()=>E()})}
 
