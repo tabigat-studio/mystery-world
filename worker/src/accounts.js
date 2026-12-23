@@ -37,7 +37,9 @@ export function accountRoutes(R,D){const{J,E,body,rl,now,clean,AV,pbk,me,ip,kick
   if(await rlPeek(env,'loginf:'+un)>=60&&!known){await loginLog(env,u&&u.id,un,0,'global_cap',ih,ua);return E('rate',429)}
   const h=await pbk(String(b.password||''),u?u.salt:'00'.repeat(16));
   if(!u||!ctEq(h,u.pass_hash)){await rlHit(env,'loginf:'+un,600);await loginLog(env,u&&u.id,un,0,'credentials',ih,ua);return E('credentials',401)}
-  if(u.status==='blocked'){await loginLog(env,u.id,un,0,'blocked',ih,ua);return E('blocked',403)}
+  if(u.status==='blocked'){await loginLog(env,u.id,un,0,'blocked',ih,ua);   // причину видит только тот, кто ввёл верный пароль
+   const l=await env.DB.prepare("SELECT detail,created FROM audit_log WHERE action='user_blocked' AND target_pid=? ORDER BY id DESC LIMIT 1").bind(u.pid).first();let reason='';try{reason=String(JSON.parse(l.detail).reason||'')}catch{}
+   return J({error:'blocked',reason,since:l?l.created:null},403)}
   await rlDel(env,'loginui:'+un+':'+ih);
   const S=await settings(env);
   if(needs2fa(u,S)){
