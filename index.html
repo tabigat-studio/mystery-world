@@ -3580,21 +3580,27 @@ function svLoad(){return svMaps||=(async()=>{const{key}=await mpApi('GET','/api/
  await new Promise((ok,no)=>{window.__svReady=ok;window.gm_authFailure=()=>{svMaps=null;svMsg(svT('Google не принял ключ карт. Режим временно недоступен.','Google hat den Kartenschlüssel abgelehnt. Der Modus ist vorübergehend nicht verfügbar.','Google rejected the maps key. The mode is temporarily unavailable.','Google ha rifiutato la chiave delle mappe. Modalità temporaneamente non disponibile.','Google a refusé la clé des cartes. Mode temporairement indisponible.'))};
   const s=document.createElement('script');s.src=`https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(key)}&v=weekly&loading=async&callback=__svReady&language=${S.lang||'ru'}`;s.onerror=()=>{s.remove();no({error:'network'})};document.head.append(s)})})().catch(e=>{svMaps=null;throw e})}
 // Бесплатные панорамы: ищем на Викискладе снимки 360° по названию страны, берём только свободные лицензии
-async function svFind(id){const known='mw-360-'+id;try{const v=JSON.parse(localStorage.getItem(known));if(v&&v.length)return v[Math.random()*v.length|0]}catch{}
- const name=new Intl.DisplayNames(['en'],{type:'region'}).of(id.toUpperCase()),found=[];
- for(const q of [`hastemplate:Pano360 ${name}`,`equirectangular ${name}`,`"360 panorama" ${name}`,`photosphere ${name}`]){
+// только улицы под открытым небом: в названии или описании должна быть улица, площадь и т. п.; храмы и помещения отсеиваются
+const SV_STREET=/\bstreets?\b|\broad\b|\bsquare\b|avenue|boulevard|\brue\b|stra(ss|ß)e|\bstr\.|platz\b|\bvia\b|piazza|\bcalle\b|\bplaza\b|praça|\brua\b|promenade|market ?place|town cent|city cent|old town|downtown|\bvillage\b|crossroad|intersection|\blane\b|\balley\b|pedestrian|embankment|waterfront|gasse|ulica|ulice|улиц|площад|проспект/i;
+const SV_BAN=/church|cathedral|basilica|chapel|mosque|temple|synagogue|monaster|abbey|convent|shrine|pagoda|cloister|parish|religio|kirche|kloster|\bdom\b|[eé]glise|chiesa|duomo|iglesia|catedral|igreja|ko[sś]ci[oó][lł]|kostel|церк|собор|храм|мечет|interior|\binside\b|indoor|innenraum|intérieur|museum|\bhall\b|\brooms?\b|library|theat(er|re)|\bcave\b|grotto|tunnel|cockpit|\bcabin\b|underwater|cemetery|\bgraves?\b|aerial|drone|from above|rooftop|\bmaps?\b|globe|blue marble|\bworld map|topograph|satellite|\bNASA\b|\bmars\b|\bmoon\b|render|simulat/i;
+async function svFind(id){const known='mw-st2-'+id,none='mw-st2no-'+id,pick=v=>v[Math.random()*v.length|0];
+ try{const v=JSON.parse(localStorage.getItem(known));if(v&&v.length)return pick(v);if(Date.now()-localStorage.getItem(none)<6048e5)return null}catch{}
+ const name=new Intl.DisplayNames(['en'],{type:'region'}).of(id.toUpperCase()),found=[],seen=new Set();let failed=false;
+ for(const q of [`hastemplate:Pano360 ${name}`,`equirectangular ${name} street`,`"360 panorama" ${name}`,`equirectangular ${name} square`,`photosphere ${name}`]){
   const c=new AbortController(),t=setTimeout(()=>c.abort(),9000);let j;
-  try{j=await(await fetch('https://commons.wikimedia.org/w/api.php?'+new URLSearchParams({action:'query',format:'json',formatversion:'2',origin:'*',generator:'search',gsrsearch:q+' filetype:bitmap',gsrnamespace:'6',gsrlimit:'40',prop:'imageinfo',iiprop:'url|size|mime|extmetadata',iiextmetadatafilter:'LicenseShortName|ObjectName|Categories|Artist',iiurlwidth:'3840'}),{signal:c.signal})).json()}catch{continue}finally{clearTimeout(t)}
-  for(const p of j.query?.pages||[]){const x=p.imageinfo?.[0];if(!x||x.mime!=='image/jpeg'||x.width<3000)continue;
-   const r=x.width/x.height,m=x.extmetadata||{},text=[p.title,m.ObjectName?.value,m.Categories?.value].join(' | ').replace(/_/g,' ');
-   if(r<1.95||r>2.05||!/360|equirect|photo ?sphere|pano360|spherical/i.test(text)||/\bmaps?\b|globe|blue marble|\bearth\b|\bworld map|relief|topograph|satellite|\bNASA\b|\bmars\b|\bmoon\b|render|simulat|location/i.test(text))continue;
+  try{j=await(await fetch('https://commons.wikimedia.org/w/api.php?'+new URLSearchParams({action:'query',format:'json',formatversion:'2',origin:'*',generator:'search',gsrsearch:q+' filetype:bitmap',gsrnamespace:'6',gsrlimit:'50',prop:'imageinfo',iiprop:'url|size|mime|extmetadata',iiextmetadatafilter:'LicenseShortName|ObjectName|ImageDescription|Categories|Artist',iiurlwidth:'3840'}),{signal:c.signal})).json()}catch{failed=true;continue}finally{clearTimeout(t)}
+  for(const p of j.query?.pages||[]){const x=p.imageinfo?.[0];if(!x||seen.has(p.title)||x.mime!=='image/jpeg'||x.width<3000)continue;seen.add(p.title);
+   const r=x.width/x.height,m=x.extmetadata||{},plain=h=>{const d=document.createElement('template');d.innerHTML=h||'';return(d.content.textContent||'').trim()},text=[p.title,m.ObjectName?.value,plain(m.ImageDescription?.value),m.Categories?.value].join(' | ').replace(/_/g,' ');
+   if(r<1.95||r>2.05||!/360|equirect|photo ?sphere|pano360|spherical/i.test(text)||!SV_STREET.test(text)||SV_BAN.test(text))continue;
    const lic=m.LicenseShortName?.value||'';if(!/^(CC|Public domain|No restrictions)/i.test(lic))continue;
-   const div=document.createElement('template');div.innerHTML=m.Artist?.value||'';
-   found.push({src:x.thumburl||x.url,link:x.descriptionurl,lic,by:(div.content.textContent||'').trim().slice(0,60)})}
-  if(found.length>=3)break}
- if(!found.length)return null;
- try{localStorage.setItem(known,JSON.stringify(found.slice(0,8)))}catch{}
- return found[Math.random()*Math.min(found.length,8)|0]}
+   found.push({src:x.thumburl||x.url,link:x.descriptionurl,lic,by:plain(m.Artist?.value).slice(0,60)})}
+  if(found.length>=4)break}
+ try{if(found.length)localStorage.setItem(known,JSON.stringify(found.slice(0,10)));else if(!failed)localStorage.setItem(none,Date.now())}catch{}
+ return found.length?pick(found):null}
+// ищем сразу по трём странам, лишние находки остаются на следующие раунды
+async function svNext(g){for(let batch=0;batch<14;batch++){if(g.spare.length)return g.spare.shift();const some=g.list.splice(-3);if(!some.length)break;
+  await Promise.all(some.map(async pt=>{try{const data=await svFind(pt.id);if(data)g.spare.push({pt,data,img:await svImage(data.src)})}catch{try{localStorage.removeItem('mw-st2-'+pt.id)}catch{}}}))}
+ return g.spare.shift()||null}
 const svImage=url=>new Promise((ok,no)=>{const i=new Image(),t=setTimeout(()=>no(new Error('timeout')),20000);i.crossOrigin='anonymous';i.onload=()=>{clearTimeout(t);ok(i)};i.onerror=()=>{clearTimeout(t);no(new Error('image'))};i.src=url});
 // Простой просмотрщик 360°: палец или мышь поворачивают, кнопки и щипок приближают
 let svView;
@@ -3628,18 +3634,19 @@ async function svStart(){
  if(navigator.onLine===false)return svMsg(svT('Для этого режима нужен интернет.','Für diesen Modus brauchst du Internet.','This mode needs the internet.','Questa modalità richiede internet.','Ce mode nécessite internet.'),true);
  let google_=false;try{await svLoad();google_=true}catch{}
  if(!google_&&!svViewer())return svMsg(svT('Этот телефон не поддерживает панорамы 360°.','Dieses Gerät unterstützt keine 360°-Panoramen.','This device does not support 360° panoramas.','Questo dispositivo non supporta i panorami a 360°.','Cet appareil ne prend pas en charge les panoramas à 360°.'));
- svRound({list:svShuffle(SV_PTS),n:0,score:0,right:0,free:!google_})}
+ // бесплатный режим берёт все страны; там, где панорамы вероятнее, чаще в начале очереди
+ const list=google_?svShuffle(SV_PTS):IDS.map(id=>({id,k:Math.random()+(SV_PTS.some(p=>p.id===id)?.6:0)})).sort((a,b)=>a.k-b.k);
+ svRound({list,spare:[],n:0,score:0,right:0,free:!google_})}
 async function svRound(g){
  if(g.n>=5)return svEnd(g);
  ui(svTitle(),`<section class="card"><p>${mpT('Загрузка…')}</p></section>${svBack()}`,{back:()=>E()});
  const mark=document.querySelector('#app main');
- let data=null,pt=null,img=null,tries=0;const svc=g.free?null:new google.maps.StreetViewService();
- while(g.free&&!img&&g.list.length&&tries<12){pt=g.list.pop();tries++;try{data=await svFind(pt.id);if(data)img=await svImage(data.src)}catch{try{localStorage.removeItem('mw-360-'+pt.id)}catch{}}if(!mark.isConnected)return}
- if(g.free&&!img)data=null;
+ let data=null,pt=null,img=null;const svc=g.free?null:new google.maps.StreetViewService();
+ if(g.free){const got=await(g.ahead||svNext(g));g.ahead=null;if(got)({pt,data,img}=got);if(!mark.isConnected)return}
  while(!g.free&&!data&&g.list.length){pt=g.list.pop();try{data=(await svc.getPanorama({location:{lat:pt.lat,lng:pt.lng},radius:800,preference:'nearest',sources:[google.maps.StreetViewSource.GOOGLE]})).data}catch{}}
  if(!mark||!mark.isConnected)return;                       // игрок уже ушёл с экрана
  if(!data)return svMsg(svT('Панорамы не загрузились. Попробуйте ещё раз.','Panoramen wurden nicht geladen.','Panoramas did not load. Please try again.','I panorami non si sono caricati.','Les panoramas ne se sont pas chargés.'),true);
- const same=IDS.filter(i=>i!==pt.id&&DB[i].continent===DB[pt.id].continent),known=same.filter(i=>SV_PTS.some(p=>p.id===i)),pool=known.length>=3?known:same;
+ const same=IDS.filter(i=>i!==pt.id&&DB[i].continent===DB[pt.id].continent),known=g.free?same:same.filter(i=>SV_PTS.some(p=>p.id===i)),pool=known.length>=3?known:same;
  const opts=svShuffle([pt.id,...svShuffle(pool).slice(0,3)]);let done=false,sec=30,timer;
  const show=(picked)=>{const credit=g.free?`<p><small data-keep>📷 <a href="${mpEsc(data.link)}" target="_blank" rel="noopener">${mpEsc(data.by||'Wikimedia Commons')} · ${mpEsc(data.lic)}</a></small></p>`:'';
   const after=done?`${credit}<p><b>${picked===pt.id?'✅':'❌'} ${DB[pt.id].flag} ${DB[pt.id].country}</b></p><button class="primary" data-a="next">${mpT('Дальше')}</button>`:'';
@@ -3648,7 +3655,7 @@ async function svRound(g){
   if(!g.free&&!svBox){svBox=document.createElement('div');svBox.style.cssText='width:100%;height:100%'}
   const el=g.free?svView.cv:svBox;document.getElementById('svhost').append(el);if(g.free)svView.redraw()};
  show();
- if(g.free){svView.set(img)}else{
+ if(g.free){svView.set(img);if(g.n<4)g.ahead=svNext(g)}else{
  const view={addressControl:false,showRoadLabels:false,fullscreenControl:false,panControl:false,motionTracking:false,motionTrackingControl:false,enableCloseButton:false};
  if(!svPano)svPano=new google.maps.StreetViewPanorama(svBox,view);
  svPano.setPano(data.location.pano);svPano.setPov({heading:Math.random()*360,pitch:0});svPano.setZoom(0);svPano.setVisible(true);}
