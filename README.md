@@ -2,7 +2,7 @@
 
 🇷🇺 [Русская версия](README.ru.md)
 
-> **Public beta, version 3.1.** The game works, but you may run into bugs. Your feedback helps a lot.
+> **Public beta, version 3.1.1.** The game works, but you may run into bugs. Your feedback helps a lot.
 
 Mystery World is a geography game: guess countries, capitals, flags, cities and places from clues.
 Solo modes work without an account and offline. With a free account you can play online with others. It is an HTML/PWA app with no ads, subscriptions or paid features.

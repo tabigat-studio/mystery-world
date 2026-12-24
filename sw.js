@@ -1,10 +1,11 @@
-const CORE='mw-core-3.0.1-9191595c',PHOTOS='mw-photos-2';
+const CORE='mw-core-3.0.1-227e1757',PHOTOS='mw-photos-2';
 const FILES=['./','index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CORE).then(c=>c.addAll(FILES)).then(()=>caches.keys()).then(ks=>{if(!self.registration.active||ks.some(n=>n.startsWith('mw-core-')&&!n.startsWith('mw-core-3.0.1')))return self.skipWaiting();return self.clients.matchAll().then(cs=>cs.forEach(c=>c.postMessage({type:'mw-update'})))})));
 self.addEventListener('message',e=>{if(e.data&&e.data.type==='skip')self.skipWaiting()});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(async k=>{const lg=k.some(n=>n.startsWith('mw-core-')&&!n.startsWith('mw-core-3.0.1'));await Promise.all(k.filter(n=>(n.startsWith('mw-core-')&&n!==CORE)||n==='mw-photos').map(n=>caches.delete(n)));await self.clients.claim();if(lg)(await self.clients.matchAll({type:'window'})).forEach(c=>{try{c.navigate(c.url)}catch{}})})));
 self.addEventListener('fetch',e=>{
  const q=e.request,u=new URL(q.url);if(q.method!=='GET')return;
+ if(u.origin===location.origin&&u.pathname.includes('/lang/')){e.respondWith(caches.open('mw-lang').then(async c=>await c.match(q)||fetch(q).then(r=>{if(r.ok)c.put(q,r.clone()).catch(()=>{});return r}).catch(async()=>await c.match(q,{ignoreSearch:true})||Response.error())));return}
  if(u.origin===location.origin&&u.pathname.includes('/music/')){e.respondWith(caches.open('mw-music-1').then(async c=>await c.match(q)||fetch(q).then(r=>{if(r.ok&&r.status===200)c.put(q,r.clone()).catch(()=>{});return r})));return}
  const photo=/(^|\.)(wikipedia|wikimedia)\.org$/.test(u.hostname)||(u.origin===location.origin&&u.pathname.includes('/photos/'));
  // ответы API Википедии: сначала сеть, кэш только для офлайна (иначе «фото нет» запоминалось бы навсегда)
