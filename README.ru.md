@@ -59,6 +59,7 @@ Mystery World — география в игровой форме: угадыв�
 ## Источники и лицензии
 - Карта — [Natural Earth](https://www.naturalearthdata.com/) (общественное достояние) через world-atlas
 - Флаги — [flag-icons](https://github.com/lipis/flag-icons) (MIT)
+- Значки — [Phosphor Icons](https://phosphoricons.com) (MIT, © 2023 Phosphor Icons)
 - Данные о странах — [world-countries](https://github.com/mledoze/countries) (ODbL)
 - Фотографии — Википедия/Викисклад, у каждого фото в игре есть ссылка на автора и лицензию
 - Музыка и звуки — оригинальные, синтезируются в браузере
@@ -67,6 +68,6 @@ Mystery World — география в игровой форме: угадыв�
 ## License
 Proprietary License — Copyright © 2026 Tabigat Studio. All rights reserved. Полный текст: [LICENSE](LICENSE).
 
-Сторонние материалы не принадлежат Tabigat Studio и остаются под своими условиями: карта, флаги, данные о странах и фото из раздела «Источники и лицензии», панорамы 360° из Викисклада (каждая под лицензией автора), снимок NASA Blue Marble для заставки, Google Street View, если он включён, и инструменты разработки из npm.
+Сторонние материалы не принадлежат Tabigat Studio и остаются под своими условиями: карта, флаги, значки, данные о странах и фото из раздела «Источники и лицензии», панорамы 360° из Викисклада (каждая под лицензией автора), снимок NASA Blue Marble для заставки, Google Street View, если он включён, и инструменты разработки из npm.
 
 © Tabígat studio

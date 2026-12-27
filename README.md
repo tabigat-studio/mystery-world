@@ -59,6 +59,7 @@ Write to the administrator from inside the game, or open the repository's **Issu
 ## Sources and licenses
 - Map — [Natural Earth](https://www.naturalearthdata.com/) (public domain) via world-atlas
 - Flags — [flag-icons](https://github.com/lipis/flag-icons) (MIT)
+- Icons — [Phosphor Icons](https://phosphoricons.com) (MIT, © 2023 Phosphor Icons)
 - Country data — [world-countries](https://github.com/mledoze/countries) (ODbL)
 - Photos — Wikipedia/Wikimedia Commons; every photo in the game links to its author and license
 - Music and sounds — original, synthesized in the browser
@@ -67,6 +68,6 @@ Write to the administrator from inside the game, or open the repository's **Issu
 ## License
 Proprietary License — Copyright © 2026 Tabigat Studio. All rights reserved. Full text: [LICENSE](LICENSE).
 
-Third-party material is not owned by Tabigat Studio and keeps its own terms: the map data, flags, country data and photos listed in "Sources and licenses" above, the 360° panoramas from Wikimedia Commons (each under its author's license), the NASA Blue Marble image used for the intro Earth, Google Street View if it is enabled, and development tools installed from npm.
+Third-party material is not owned by Tabigat Studio and keeps its own terms: the map data, flags, icons, country data and photos listed in "Sources and licenses" above, the 360° panoramas from Wikimedia Commons (each under its author's license), the NASA Blue Marble image used for the intro Earth, Google Street View if it is enabled, and development tools installed from npm.
 
 © Tabígat studio
