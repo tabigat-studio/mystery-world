@@ -65,10 +65,8 @@ Write to the administrator from inside the game, or open the repository's **Issu
 - The Tabígat studio logo and the Mystery World logo belong to the project author
 
 ## License
-The source code of Mystery World is released under the **MIT License**.
-Copyright (c) 2026 Tabigat Studio. Full text: [LICENSE](LICENSE).
+Proprietary License — Copyright © 2026 Tabigat Studio. All rights reserved. Full text: [LICENSE](LICENSE).
 
-The MIT License does **not** apply to third-party material, which keeps its own terms: the map data, flags, country data and photos listed in "Sources and licenses" above, the 360° panoramas from Wikimedia Commons (each under its author's license), the NASA Blue Marble image used for the intro Earth, and Google Street View if it is enabled.
-It also does not cover the music files in `music/` or the Tabigat Studio and Mystery World logos and icons.
+Third-party material is not owned by Tabigat Studio and keeps its own terms: the map data, flags, country data and photos listed in "Sources and licenses" above, the 360° panoramas from Wikimedia Commons (each under its author's license), the NASA Blue Marble image used for the intro Earth, Google Street View if it is enabled, and development tools installed from npm.
 
 © Tabígat studio
