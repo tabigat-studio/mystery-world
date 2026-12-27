@@ -4,8 +4,8 @@ const api=async(m,p,b,tok)=>{const r=await fetch(U+p,{method:m,headers:{'content
 const sfx=Math.random().toString(36).slice(2,7);
 const reg=async(n,extra={})=>{const r=await api('POST','/api/register',{username:n+sfx,password:'password123',name:n,...extra});return r};
 const A=await reg('anna'),B=await reg('boris'),C=await reg('clara');
-t('регистрация',A.s===200&&A.j.token?.length===64&&/^MW-\d{6}$/.test(A.j.user.id),A);
-t('в ответе нет пароля/email',!JSON.stringify(A.j).match(/pass|salt|email/i));
+t('регистрация',A.s===200&&A.j.token?.length===64&&/^MW-(\d{4}-)?\d{6}$/.test(A.j.user.id),A);
+t('в ответе нет пароля/email',!JSON.stringify(A.j).match(/password|salt|hash/i)&&A.j.user.email===null);
 t('дубль имени',(await reg('anna')).s===409);
 t('короткий пароль',(await api('POST','/api/register',{username:'zz'+sfx,password:'123'})).j.error==='password');
 t('плохое имя',(await api('POST','/api/register',{username:'A B',password:'password123'})).j.error==='username');
